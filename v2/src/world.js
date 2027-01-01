@@ -906,11 +906,24 @@ export function buildWorld(scene, quality) {
   const chests = makeHiddenChests(scene, colliders, terrainHeight);
   const race = makeRace(scene, terrainHeight);
   const levers = makeLeverPuzzle(scene, colliders, terrainHeight);
-  const bazaar = makeBazaar(scene, colliders, terrainHeight, { x: 0, z: 92 });
-  const harbor = makeHarbor(scene, colliders, terrainHeight, { x: 84, z: -40 });
-  const temple = makeTemple(scene, colliders, terrainHeight, { x: 130, z: 60 });
-  const oasis = makeOasis(scene, colliders, terrainHeight, { x: -140, z: 60 });
-  const island = makeIsland(scene, colliders, terrainHeight, { x: 84, z: -78 });
+  /* المناطق المصرية بتتبني عند الحاجة (lazy) عشان التحميل يبقى أخف */
+  const AREA_DEFS = [
+    ['bazaar', 0, 92, () => makeBazaar(scene, colliders, terrainHeight, { x: 0, z: 92 })],
+    ['harbor', 84, -40, () => makeHarbor(scene, colliders, terrainHeight, { x: 84, z: -40 })],
+    ['temple', 130, 60, () => makeTemple(scene, colliders, terrainHeight, { x: 130, z: 60 })],
+    ['oasis', -140, 60, () => makeOasis(scene, colliders, terrainHeight, { x: -140, z: 60 })],
+    ['island', 84, -78, () => makeIsland(scene, colliders, terrainHeight, { x: 84, z: -78 })]
+  ];
+  const areas = {};
+  function ensureAreas(x, z, force) {
+    let built = 0;
+    AREA_DEFS.forEach(([key, ax, az, build]) => {
+      if (areas[key]) return;
+      if (force || Math.hypot(x - ax, z - az) < 150) { areas[key] = build(); built++; }
+    });
+    return built;
+  }
+  ensureAreas(0, 28, true);
   const dayNight = makeDayNight(scene, sun, hemi);
   const sage = makeSage(scene);
   const chest = makeChest(scene, colliders);
@@ -920,8 +933,8 @@ export function buildWorld(scene, quality) {
   const sunOffset = new THREE.Vector3(60, 95, 45);
   return {
     colliders, sky, sun, hemi, castle, sage, chest, portal, rune,
-    village, lake, gems, chests, race, levers, island,
-    bazaar, harbor, temple, oasis, dayNight,
+    village, lake, gems, chests, race, levers, dayNight,
+    areas, ensureAreas, isAreaBuilt: (k) => !!areas[k],
     heightAt: terrainHeight,
     followShadow(p) {
       sun.position.copy(p).add(sunOffset);

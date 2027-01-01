@@ -1021,11 +1021,13 @@ function dressEgyptian(model, kind, tint, gltf) {
 
   // كمّين (أكمام واسعة)
   const sleeve = (sx) => {
-    const g = clothShell([[H * 0.048, -H * 0.118], [H * 0.056, -H * 0.05], [H * 0.070, H * 0.015], [H * 0.076, H * 0.072]],
-      { folds: 0.07, foldN: 8, seg: 16, zScale: 0.95 });
+    const g = clothShell([
+      [H * 0.048, H * 0.030], [H * 0.056, -H * 0.045], [H * 0.070, -H * 0.120],
+      [H * 0.088, -H * 0.200], [H * 0.101, -H * 0.268]
+    ], { folds: 0.085, foldN: 9, seg: 20, zScale: 0.92 });
     const m = mesh(g, robeCol);
-    m.position.set(sx * chestR * 0.92, y0 + H * 0.655, 0);
-    m.rotation.z = sx * 0.52;
+    m.position.set(sx * chestR * 0.94, y0 + H * 0.720, 0);
+    m.rotation.z = sx * 0.13;
     return m;
   };
   model.add(sleeve(1)); model.add(sleeve(-1));
@@ -1053,12 +1055,19 @@ function dressEgyptian(model, kind, tint, gltf) {
   if (isWoman) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x2a4356;
     // طرحة واحدة من فوق الراس ومرمية على الكتفين، مفتوحة من قدام
+    let crownTop = hy + H * 0.150, crownR = H * 0.104;
+    const hm = model.getObjectByName('Farmer_Head');
+    if (hm) {
+      const hb = new THREE.Box3().setFromObject(hm);
+      crownTop = Math.min(Math.max(hb.max.y + H * 0.012, hy + H * 0.075), hy + H * 0.210);
+      crownR = Math.min(Math.max((hb.max.x - hb.min.x), (hb.max.z - hb.min.z)) * 0.56, H * 0.140);
+    }
     const scarfPts = [
-      [H * 0.008, hy + H * 0.148],
-      [H * 0.052, hy + H * 0.130],
-      [H * 0.086, hy + H * 0.092],
-      [H * 0.101, hy + H * 0.042],
-      [H * 0.103, hy - H * 0.010],
+      [crownR * 0.05, crownTop],
+      [crownR * 0.62, crownTop - H * 0.018],
+      [crownR * 0.96, hy + H * 0.086],
+      [crownR, hy + H * 0.040],
+      [crownR * 1.02, hy - H * 0.010],
       [H * 0.114, hy - H * 0.060],
       [H * 0.136, hy - H * 0.120],
       [H * 0.158, hy - H * 0.190],

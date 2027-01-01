@@ -204,7 +204,7 @@ function makeClouds(scene, quality) {
 }
 
 function makeTerrain(scene) {
-  const size = 1100, seg = 200;
+  const size = 1700, seg = 220;
   const geo = new THREE.PlaneGeometry(size, size, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -390,13 +390,13 @@ function makeMountains(scene, rnd) {
     cone.rotation.y = rnd() * 3;
     g.add(cone);
   }
-  // أهرامات ساندستون بعيدة على الأفق (بره منطقة اللعب)
-  const sand1 = new THREE.MeshStandardMaterial({ color: 0xc7a678, roughness: 1 });
-  const sand2 = new THREE.MeshStandardMaterial({ color: 0xbc9c6c, roughness: 1 });
-  const sand3 = new THREE.MeshStandardMaterial({ color: 0xb08f60, roughness: 1 });
-  [[-470, 130, 56, 74, sand1], [-530, 10, 46, 60, sand2], [-420, 270, 33, 42, sand3]].forEach(([x, z, rad, h, mat]) => {
+  // أهرامات ساندستون بعيدة جدًا على الأفق (مهزومة بالهوا، بره منطقة اللعب)
+  const sand1 = new THREE.MeshStandardMaterial({ color: 0xc19f72, roughness: 1 });
+  const sand2 = new THREE.MeshStandardMaterial({ color: 0xb8986a, roughness: 1 });
+  const sand3 = new THREE.MeshStandardMaterial({ color: 0xae8f62, roughness: 1 });
+  [[-560, 150, 44, 56, sand1], [-640, 0, 36, 46, sand2], [-500, 320, 26, 33, sand3]].forEach(([x, z, rad, h, mat]) => {
     const pyr = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 4, 1), mat);
-    pyr.position.set(x, h / 2 - 8, z);
+    pyr.position.set(x, h / 2 - 10, z);
     pyr.rotation.y = Math.PI / 4;
     pyr.castShadow = false;
     pyr.receiveShadow = false;
@@ -885,7 +885,7 @@ export function buildWorld(scene, quality) {
   const rnd = mulberry32(20270101);
   const colliders = { boxes: [], circles: [] };
 
-  scene.fog = new THREE.Fog(0xd2e4fb, 140, 780);
+  scene.fog = new THREE.Fog(0xd2e4fb, 120, 900);
   const sky = makeSky(scene);
   const clouds = makeClouds(scene, quality);
   makeTerrain(scene);

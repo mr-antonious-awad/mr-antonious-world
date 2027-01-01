@@ -207,11 +207,26 @@ export function makeBazaar(scene, colliders, heightAt, center) {
       post.castShadow = true;
       stall.add(post);
     });
-    const canopy = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2, 1, 1), cloth);
+    // شمسية قماش بتتهدّل بين العمودين (فيها تجويف مش مستوى مسطح)
+    const cg = new THREE.PlaneGeometry(4.4, 3.4, 10, 8);
+    const cp = cg.attributes.position;
+    for (let vi = 0; vi < cp.count; vi++) {
+      const vx = cp.getX(vi), vy = cp.getY(vi);
+      const sagX = 0.55 * (1 - Math.pow(vx / 2.2, 2));
+      const sagY = 0.22 * Math.cos((vy / 1.7) * Math.PI * 0.5);
+      cp.setZ(vi, sagX + sagY + Math.sin(vx * 2.1 + vy * 1.7) * 0.06);
+    }
+    cg.computeVertexNormals();
+    const canopy = new THREE.Mesh(cg, cloth);
     canopy.rotation.x = -Math.PI / 2 + 0.12;
-    canopy.position.set(0, 3.15, 0.1);
+    canopy.position.set(0, 3.28, 0.1);
     canopy.castShadow = true;
     stall.add(canopy);
+    // طراف القماش المتدلية من قدام
+    const valance = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 0.55, 10, 1), cloth);
+    valance.position.set(0, 3.0, 1.72);
+    valance.castShadow = true;
+    stall.add(valance);
     // بضاعة على المنضدة
     const kind = i % 3;
     if (kind === 0) {

@@ -380,7 +380,7 @@ function makeRocks(scene, count, rnd) {
 function makeMountains(scene, rnd) {
   const g = new THREE.Group();
   // هضاب بعيدة بلون الصحرا (مش مثلثات زرقا)
-  const hillMat = new THREE.MeshStandardMaterial({ color: 0xa8926e, roughness: 1, flatShading: true });
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0x8a7452, roughness: 1, flatShading: true });
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + rnd() * 0.2;
     const r = 168 + rnd() * 44;

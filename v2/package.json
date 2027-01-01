@@ -1,0 +1,13 @@
+{
+  "name": "mr-antonious-world",
+  "version": "2.0.0",
+  "description": "MR. ANTONIOUS WORLD — 3D educational game (Three.js, static site)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "serve": "python3 -m http.server 8080"
+  },
+  "keywords": ["threejs", "webgl", "game", "education", "arabic"],
+  "license": "UNLICENSED"
+}

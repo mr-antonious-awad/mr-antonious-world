@@ -26,12 +26,15 @@ export async function makeAnimals(scene, heightAt) {
   function spawn(gltf, opts) {
     if (!gltf) return null;
     const model = gltf.scene.clone(true);
-    const box = new THREE.Box3().setFromObject(model);
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model, true);
     const size = new THREE.Vector3();
     box.getSize(size);
     const target = opts.height || 1.8;
-    const s = target / (size.y || 1);
+    const s = Math.min(3, target / (size.y || 1));
     model.scale.setScalar(s);
+    model.position.y = -box.min.y * s;
+    (window.__animalDbg = window.__animalDbg || []).push({ kind: opts.kind, rawY: +size.y.toFixed(2), s: +s.toFixed(4) });
     model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     const holder = new THREE.Group();
     holder.add(model);

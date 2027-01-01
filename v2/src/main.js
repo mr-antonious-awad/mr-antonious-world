@@ -641,6 +641,8 @@ function frame(now) {
   if (saveTimer > 6) { saveTimer = 0; saveGame(); }
   villagerNodes.forEach((v) => { if (v.mixer) v.mixer.update(dt); });
   if (world.ensureAreas) world.ensureAreas(player.pos.x, player.pos.z);
+  const worldEdge = Math.hypot(player.pos.x, player.pos.z);
+  if (worldEdge > 240) { player.pos.x *= 240 / worldEdge; player.pos.z *= 240 / worldEdge; }
   if (world.animals) world.animals.update(dt, elapsed, player.pos);
   if (mountedHorse) {
     mountedHorse.group.position.set(player.pos.x, terrainHeight(player.pos.x, player.pos.z), player.pos.z);

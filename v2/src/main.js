@@ -793,11 +793,11 @@ document.querySelectorAll('#tabMap .island[data-travel]').forEach((el) => {
 
 /* ---------------- الدكان ---------------- */
 const SHOP = [
-  { id: 'boots', icon: '\u{1F45F}', name: 'حذاء سريع', desc: 'سرعتك تزيد 20% على طول', price: 25,
+  { id: 'boots', icon: '\u26A1', name: 'حذاء سريع', desc: 'سرعتك تزيد 20% على طول', price: 25,
     owned: () => !!state.boots, buy: () => { state.boots = true; syncSpeed(); } },
-  { id: 'water', icon: '\u{1F3FA}', name: 'قربة مية', desc: 'ترجّعلك 40% من الصحة', price: 10,
+  { id: 'water', icon: '\u2764', name: 'قربة مية', desc: 'ترجّعلك 40% من الصحة', price: 10,
     owned: () => false, buy: () => { state.hp = Math.min(100, state.hp + 40); } },
-  { id: 'star', icon: '\u{2B50}', name: 'بركة الحكيم', desc: 'نجمة زيادة في رصيدك', price: 45,
+  { id: 'star', icon: '\u2605', name: 'بركة الحكيم', desc: 'نجمة زيادة في رصيدك', price: 45,
     owned: () => false, buy: () => { state.stars += 1; if (ui.setStars) ui.setStars(state.stars); } }
 ];
 function renderShop() {

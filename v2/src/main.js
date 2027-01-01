@@ -689,7 +689,13 @@ function frame(now) {
       }
       return { x: tx, z: tz + dist, yaw: 0, pitch: 0.3 };
     },
-    getView: () => ({ camYaw, camPitch })
+    getView: () => ({ camYaw, camPitch }),
+    cam: () => camera.position.toArray(),
+    folks: () => villagerNodes.map((n) => {
+      const b = new THREE.Box3().setFromObject(n.group);
+      return { id: n.id, p: n.group.position.toArray(), kids: n.group.children.length,
+        h: +(b.max.y - b.min.y).toFixed(2), min: b.min.toArray().map((v) => +v.toFixed(2)), max: b.max.toArray().map((v) => +v.toFixed(2)) };
+    })
   };
   window.__gc = { phase: state.phase, coins: state.coins, stars: state.stars, fps, pos: player.pos.toArray(), camYaw, camPitch, grounded: player.grounded, busy: ui.busy };
   requestAnimationFrame(frame);

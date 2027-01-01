@@ -23,6 +23,7 @@ export class UI {
       quizTitle: $('quizTitle'), quizProg: $('quizProgress'), quizQ: $('quizQ'),
       quizOpts: $('quizOptions'), quizFb: $('quizFeedback'), quizNext: $('quizNext'),
       coins: $('hudCoins'), stars: $('hudStars'), objective: $('objectiveText'),
+      xpFill: $('xpFill'), lvl: $('hudLvl'),
       prompt: $('prompt'), promptText: $('promptText'), toast: $('toast'),
       btnInteract: $('btnInteract'), bestLine: $('bestLine')
     };
@@ -78,6 +79,11 @@ export class UI {
 
   setCoins(v) { this.coins = v; this.el.coins.textContent = v; }
   setStars(v) { this.stars = v; this.el.stars.textContent = v; }
+  setXp(v) {
+    const lvl = 1 + Math.floor(v / 100);
+    if (this.el.lvl) this.el.lvl.textContent = lvl;
+    if (this.el.xpFill) this.el.xpFill.style.width = (v % 100) + '%';
+  }
   setObjective(text) { this.el.objective.textContent = text; }
 
   showPrompt(text, label) {

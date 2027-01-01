@@ -22,10 +22,10 @@ function pbr(name, rx, ry) {
 }
 
 export const AREAS = {
-  village: { x: 62, z: 26, r: 30, name: 'القرية' },
-  forest: { x: -62, z: 34, r: 34, name: 'الغابة' },
-  lake: { x: 84, z: -78, r: 34, name: 'البحيرة' },
-  hill: { x: -84, z: -86, r: 40, name: 'الجبل' },
+  village: { x: 62, z: 26, r: 30, name: 'كفر النخيل' },
+  forest: { x: -62, z: 34, r: 34, name: 'غابة السنط' },
+  lake: { x: 84, z: -78, r: 34, name: 'شط النيل' },
+  hill: { x: -84, z: -86, r: 40, name: 'تل الفراعنة' },
   castle: { x: 0, z: -45, r: 30, name: 'القلعة' }
 };
 

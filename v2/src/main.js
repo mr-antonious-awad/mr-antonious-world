@@ -791,7 +791,7 @@ function fastTravel(zone) {
   const t = TRAVEL[zone];
   if (!t) return;
   if (mountedHorse) mountedHorse = null;
-  if (world.ensureAreas) world.ensureAreas(t.x, t.z, true);
+  if (world.ensureAreas) world.ensureAreas(t.x, t.z);
   const sp = safeSpot(t.x, t.z);
   player.pos.x = sp.x; player.pos.z = sp.z;
   player.pos.y = terrainHeight(sp.x, sp.z);

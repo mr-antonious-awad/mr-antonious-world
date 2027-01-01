@@ -168,7 +168,7 @@ export function makeBazaar(scene, colliders, heightAt, center) {
   const cx = center.x, cz = center.z;
   const CY = heightAt(cx, cz);
 
-  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex(9, 9), color: 0xc3a371, roughness: 1 });
+  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex(9, 9), color: 0xac8d60, roughness: 1 });
   const ground = new THREE.Mesh(new THREE.CircleGeometry(34, 40), sandMat);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(cx, CY + 0.06, cz);
@@ -482,7 +482,7 @@ export function makeTemple(scene, colliders, heightAt, center) {
   const TY = heightAt(cx, cz);
 
   const sand = new THREE.Mesh(new THREE.CircleGeometry(38, 40),
-    new THREE.MeshStandardMaterial({ map: sandTex(10, 10), color: 0xc2a06e, roughness: 1 }));
+    new THREE.MeshStandardMaterial({ map: sandTex(10, 10), color: 0xab8c5f, roughness: 1 }));
   sand.rotation.x = -Math.PI / 2;
   sand.position.set(cx, TY + 0.05, cz);
   sand.receiveShadow = true;
@@ -563,8 +563,8 @@ export function makeOasis(scene, colliders, heightAt, center) {
   const cx = center.x, cz = center.z;
   const OY = heightAt(cx, cz);
 
-  const sand = new THREE.Mesh(new THREE.CircleGeometry(44, 44),
-    new THREE.MeshStandardMaterial({ map: sandTex(14, 14), color: 0xc0a070, roughness: 1 }));
+  const sand = new THREE.Mesh(new THREE.CircleGeometry(52, 48),
+    new THREE.MeshStandardMaterial({ map: sandTex(14, 14), color: 0xa98b5f, roughness: 1 }));
   sand.rotation.x = -Math.PI / 2;
   sand.position.set(cx, OY + 0.04, cz);
   sand.receiveShadow = true;
@@ -598,7 +598,7 @@ export function makeOasis(scene, colliders, heightAt, center) {
     const r = 22 + Math.random() * 16;
     const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
     const dune = new THREE.Mesh(new THREE.SphereGeometry(4 + Math.random() * 4, 10, 6),
-      new THREE.MeshStandardMaterial({ color: 0xc3a577, roughness: 1 }));
+      new THREE.MeshStandardMaterial({ color: 0x9d7f55, roughness: 1 }));
     dune.scale.set(1.6, 0.32, 1.3);
     dune.position.set(x, heightAt(x, z) + 0.2, z);
     dune.receiveShadow = true;
@@ -620,7 +620,7 @@ export function makeIsland(scene, colliders, heightAt, center) {
   const topY = heightAt(cx, cz);
 
   // شط رملي
-  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex(3, 3), color: 0xc4a473, roughness: 1 });
+  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex(3, 3), color: 0xae9063, roughness: 1 });
   const beach = new THREE.Mesh(new THREE.CircleGeometry(9.5, 36), sandMat);
   beach.rotation.x = -Math.PI / 2;
   beach.position.set(cx, topY + 0.06, cz);

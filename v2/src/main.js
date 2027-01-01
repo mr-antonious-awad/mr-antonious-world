@@ -965,19 +965,20 @@ function dressEgyptian(model, kind, tint, gltf) {
   const isWoman = kind === 'woman' || kind === 'girl';
   const isElder = kind === 'elder';
   const robeCol = isElder ? 0xf0ead9 : (isWoman ? new THREE.Color(tint).offsetHSL(0, 0.05, 0.06).getHex() : new THREE.Color(tint).offsetHSL(0, -0.05, 0.22).getHex());
-  const hemR = H * (isWoman ? 0.155 : 0.145);
-  const waistR = H * 0.098;
-  const chestR = H * 0.108;
-  const topY = y0 + H * (isWoman ? 0.62 : 0.60);
+  const hemR = H * (isWoman ? 0.185 : 0.175);
+  const waistR = H * 0.112;
+  const chestR = H * 0.128;
+  const topY = y0 + H * (isWoman ? 0.76 : 0.75);
   const robePts = [
     [0.0, y0 + H * 0.02],
-    [hemR * 0.92, y0 + H * 0.03],
-    [hemR, y0 + H * 0.10],
-    [hemR * 0.86, y0 + H * 0.26],
-    [waistR * 1.05, y0 + H * 0.38],
-    [waistR, y0 + H * 0.46],
-    [chestR, y0 + H * 0.56],
-    [chestR * 0.92, topY]
+    [hemR * 0.90, y0 + H * 0.03],
+    [hemR, y0 + H * 0.09],
+    [hemR * 0.88, y0 + H * 0.24],
+    [waistR * 1.02, y0 + H * 0.36],
+    [waistR, y0 + H * 0.44],
+    [waistR * 1.06, y0 + H * 0.56],
+    [chestR, y0 + H * 0.66],
+    [chestR * 0.90, topY]
   ];
   const robe = mesh(lathe(robePts), robeCol);
   robe.scale.z = 0.82;

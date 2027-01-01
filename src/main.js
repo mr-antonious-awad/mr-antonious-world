@@ -4,6 +4,7 @@ import { Player } from './player.js';
 import { QUESTIONS, SAGE_LINES, SAGE_REPEAT, SAGE_AFTER, CHEST_INTRO, PORTAL_LOCKED, PORTAL_DONE } from './data.js';
 import { UI } from './ui.js';
 import { Sfx } from './audio.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 /* ---------------- إعدادات الجودة ---------------- */
 const QUALITIES = {
@@ -33,10 +34,26 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = !!Q.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
+// إضاءة بيئية حقيقية من صورة HDRI (Poly Haven, CC0)
+try {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  new RGBELoader().load('./assets/sky.hdr', (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const env = pmrem.fromEquirectangular(hdr).texture;
+    scene.environment = env;
+    scene.background = env;
+    scene.backgroundBlurriness = 0.06;
+    scene.backgroundIntensity = 0.95;
+    scene.environmentIntensity = 0.85;
+    if (world && world.sky) world.sky.visible = false;
+    hdr.dispose();
+    pmrem.dispose();
+  }, undefined, (e) => console.warn('hdr failed', e));
+} catch (e) { console.warn('env failed', e); }
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 900);
 
 let world, player;
@@ -54,7 +71,7 @@ const keyIn = { forward: 0, strafe: 0, run: false };
 const touchIn = { forward: 0, strafe: 0, run: false };
 const input = { forward: 0, strafe: 0, run: false };
 const keys = Object.create(null);
-let camYaw = 0, camPitch = 0.42, camDist = 8.4;
+let camYaw = 0, camPitch = 0.33, camDist = 6.8;
 let jumpQueued = false, interactQueued = false;
 
 addEventListener('keydown', (e) => {

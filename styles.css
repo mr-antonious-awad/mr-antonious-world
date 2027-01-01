@@ -260,3 +260,21 @@ h1{margin:6px 0 2px;font-size:clamp(26px,7vw,40px);letter-spacing:.5px;
   .tab-panel{gap:6px}
   #tabMap .small{display:none}
 }
+
+/* ===== صحة/ستامينا + مينيماب ===== */
+.vitals{position:absolute;top:calc(58px + var(--safe-t));right:8px;width:150px;display:flex;flex-direction:column;gap:4px}
+.vrow{display:flex;align-items:center;gap:5px}
+.vico{font-size:11px;opacity:.9}
+.vbar{flex:1;height:7px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18);overflow:hidden}
+.vbar i{display:block;height:100%;width:100%;transition:width .2s}
+.vbar.hp i{background:linear-gradient(90deg,#ff5a5a,#ff8f6b)}
+.vbar.st i{background:linear-gradient(90deg,#39d6c0,#8be9c0)}
+.mapwrap{position:absolute;top:calc(58px + var(--safe-t));left:8px;width:96px;height:96px;border-radius:50%;
+  overflow:hidden;border:2px solid rgba(212,175,55,.55);box-shadow:0 6px 20px rgba(0,0,0,.5);background:rgba(6,10,20,.7)}
+#minimap{width:100%;height:100%;display:block}
+.mn{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:9px;color:#f4d97a;font-weight:700}
+@media (orientation:landscape){
+  .mapwrap{width:88px;height:88px;top:calc(52px + var(--safe-t))}
+  .vitals{width:132px;top:calc(52px + var(--safe-t))}
+}
+#loader{background:linear-gradient(rgba(4,8,16,.86),rgba(4,8,16,.95)),url('./assets/loader.jpg') center/cover no-repeat}

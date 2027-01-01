@@ -604,7 +604,7 @@ export function makeIsland(scene, colliders, heightAt, center) {
   const topY = heightAt(cx, cz);
 
   // شط رملي
-  const sandMat = new THREE.MeshStandardMaterial(Object.assign(sandTex(3, 3), { color: 0xe8d3a3, roughness: 1 }));
+  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex(3, 3), color: 0xe8d3a3, roughness: 1 });
   const beach = new THREE.Mesh(new THREE.CircleGeometry(9.5, 36), sandMat);
   beach.rotation.x = -Math.PI / 2;
   beach.position.set(cx, topY + 0.06, cz);
@@ -619,7 +619,7 @@ export function makeIsland(scene, colliders, heightAt, center) {
   }
 
   // shrine صغير: 4 أعمدة + سقف + صندوق دهب
-  const stoneMat = new THREE.MeshStandardMaterial(Object.assign(pbr('brick', 1, 1), { color: 0xd8c9a8, roughness: 1 }));
+  const stoneMat = new THREE.MeshStandardMaterial({ map: hieroTex(), color: 0xe4d6b4, roughness: 1 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a521, metalness: 0.9, roughness: 0.28 });
   const shrine = new THREE.Group();
   shrine.position.set(cx, topY, cz - 5.2);

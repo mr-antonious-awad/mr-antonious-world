@@ -149,3 +149,10 @@ h1{margin:6px 0 2px;font-size:clamp(26px,7vw,40px);letter-spacing:.5px;
 @media (min-height:760px) and (min-width:700px){
   .panel{bottom:24px}
 }
+
+.brandline{margin:0 0 6px;font-size:12px;letter-spacing:3px;font-weight:800;color:#e8dcc0;opacity:.9}
+.brandline span{color:var(--gold-l)}
+.chip.lvl{background:linear-gradient(180deg,rgba(212,175,55,.28),rgba(212,175,55,.1));border-color:rgba(212,175,55,.6)}
+.chip.lvl b{color:#fff}
+.xpbar{position:absolute;top:46px;right:8px;width:96px;height:5px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#39d6c0,#8be9c0);transition:width .4s}

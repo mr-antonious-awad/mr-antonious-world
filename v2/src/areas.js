@@ -598,7 +598,7 @@ export function makeOasis(scene, colliders, heightAt, center) {
     const r = 22 + Math.random() * 16;
     const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
     const dune = new THREE.Mesh(new THREE.SphereGeometry(4 + Math.random() * 4, 14, 10),
-      new THREE.MeshStandardMaterial({ map: sandTex(2, 2), color: 0x8a6f4a, roughness: 1 }));
+      new THREE.MeshStandardMaterial({ map: sandTex(2, 2), color: 0x7a5f3c, roughness: 1 }));
     dune.scale.set(1.6, 0.32, 1.3);
     dune.position.set(x, heightAt(x, z) + 0.2, z);
     dune.receiveShadow = true;

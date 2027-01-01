@@ -594,8 +594,14 @@ function frame(now) {
   const desired = target.clone().add(off);
   const gh = terrainHeight(desired.x, desired.z) + 1.4;
   if (desired.y < gh) desired.y = gh;
-  camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
-  camera.lookAt(target);
+  const fc = window.__freeCam;
+  if (fc) {
+    camera.position.set(fc.x, fc.y, fc.z);
+    camera.lookAt(fc.tx, fc.ty, fc.tz);
+  } else {
+    camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
+    camera.lookAt(target);
+  }
 
   // ستامينا
   const runningNow = input.run && player.speed > 4.2 && player.grounded;
@@ -978,12 +984,12 @@ function dressEgyptian(model, kind, tint, gltf) {
   const headY = y0 + H * 0.885;
   if (isWoman) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x223a4a;
-    const hood = mesh(new THREE.SphereGeometry(H * 0.088, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66), tarhaCol);
-    hood.position.set(0, headY, -H * 0.004);
-    hood.scale.set(1.02, 1.06, 1.05);
+    const hood = mesh(new THREE.SphereGeometry(H * 0.074, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.60), tarhaCol);
+    hood.position.set(0, headY + H * 0.012, -H * 0.006);
+    hood.scale.set(1.04, 1.10, 1.06);
     model.add(hood);
-    const drape = mesh(new THREE.CylinderGeometry(H * 0.062, H * 0.118, H * 0.24, 16, 1, true), tarhaCol);
-    drape.position.set(0, headY - H * 0.14, -H * 0.008);
+    const drape = mesh(new THREE.CylinderGeometry(H * 0.056, H * 0.105, H * 0.22, 16, 1, true), tarhaCol);
+    drape.position.set(0, headY - H * 0.13, -H * 0.008);
     drape.scale.z = 0.88;
     model.add(drape);
   } else if (isElder) {

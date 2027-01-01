@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#080c18" />
+<meta name="description" content="قلعة القواعد — لعبة ثلاثية الأبعاد لتعلم قواعد اللغة الإنجليزية، تالتة إعدادي الترم الأول. عالم مستر أنطونيوس عوض." />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>قلعة القواعد — عالم مستر أنطونيوس 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080c18'/%3E%3Cpath d='M12 44V26l6-4v-6l6 4 8-6 8 6 6-4v6l6 4v18z' fill='%23d4af37'/%3E%3Crect x='28' y='34' width='8' height='10' fill='%23080c18'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- ===== Loading ===== -->
+<div id="loader" class="screen">
+  <div class="brand">
+    <div class="crest">🏰</div>
+    <h1>قلعة القواعد</h1>
+    <p class="sub">عالم مستر أنطونيوس عوض · ثلاثي الأبعاد</p>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+  <p id="loadText" class="small">بنجهّز العالم…</p>
+</div>
+
+<!-- ===== Start screen ===== -->
+<div id="start" class="screen hidden">
+  <div class="card">
+    <p class="brandline">MR. ANTONIOUS <span>WORLD</span></p>
+    <div class="crest">🏰</div>
+    <h1>قلعة القواعد</h1>
+    <p class="sub">تالتة إعدادي · الترم الأول · قواعد اللغة الإنجليزية</p>
+    <p class="desc">ادخل القلعة، كلّم الحكيم، وحلّ أسئلة القواعد اللي بتفتح الأبواب وتجيب الكنز.</p>
+    <button id="btnPlay" class="btn primary">ابدأ اللعب</button>
+    <div class="row2">
+      <button id="btnSettings" class="btn ghost">الإعدادات</button>
+      <button id="btnHelp" class="btn ghost">طريقة اللعب</button>
+    </div>
+    <p id="bestLine" class="small"></p>
+  </div>
+</div>
+
+<!-- ===== HUD ===== -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="chips">
+      <div class="chip lvl"><span class="ic">LV</span><b id="hudLvl">1</b></div>
+      <div class="chip"><span class="ic">🪙</span><b id="hudCoins">0</b></div>
+      <div class="chip"><span class="ic">⭐</span><b id="hudStars">0</b></div>
+    </div>
+    <div class="xpbar"><i id="xpFill"></i></div>
+    <div class="vitals">
+      <div class="vrow"><span class="vico">❤</span><div class="vbar hp"><i id="hpFill"></i></div></div>
+      <div class="vrow"><span class="vico">⚡</span><div class="vbar st"><i id="stFill"></i></div></div>
+    </div>
+    <div class="mapwrap"><canvas id="minimap" width="132" height="132"></canvas><span class="mn">N</span></div>
+    <div id="objective" class="objective"><span class="dot"></span><span id="objectiveText">كلّم الحكيم عند بوابة القلعة</span></div>
+    <button id="btnMenu" class="icon-btn" aria-label="الخريطة">☰</button>
+    <button id="btnPause" class="icon-btn" aria-label="إعدادات">⚙</button>
+  </div>
+
+  <div id="joyZone" class="zone-left">
+    <div id="joystick" class="joystick"><div id="stick" class="stick"></div></div>
+  </div>
+  <div class="dpad">
+    <button class="dp up" data-dir="f" aria-label="قدام">▲</button>
+    <button class="dp left" data-dir="l" aria-label="شمال">◀</button>
+    <button class="dp down" data-dir="b" aria-label="ورا">▼</button>
+    <button class="dp right" data-dir="r" aria-label="يمين">▶</button>
+  </div>
+  <div id="camZone" class="zone-right"></div>
+
+  <div class="btns">
+    <button id="btnInteract" class="rbtn interact hidden" aria-label="تفاعل"><span>تفاعل</span></button>
+    <button id="btnJump" class="rbtn jump" aria-label="نط">⤒</button>
+    <button id="btnRun" class="rbtn run" aria-label="جري">جري</button>
+  </div>
+
+  <div id="prompt" class="prompt hidden"><span id="promptText">تفاعل</span></div>
+  <div id="toast" class="toast"></div>
+</div>
+
+<!-- ===== World map / inventory / achievements ===== -->
+<div id="menu" class="screen-menu hidden">
+  <div class="menu-card">
+    <div class="menu-tabs">
+      <button data-tab="map" class="on">الخريطة</button>
+      <button data-tab="inv">الحقيبة</button>
+      <button data-tab="ach">الإنجازات</button>
+    </div>
+    <div id="tabMap" class="tab-panel">
+      <div class="islands">
+        <div class="island open" data-zone="castle"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V9h2V6h3v3h2V6h3v3h2V6h3v3h2v12h-6v-5h-4v5H3z"/></svg></div><b>قلعة القواعد</b><span class="state">مفتوحة</span></div>
+        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l6 8h-3.5l5 7H15v5H9v-5H4.5l5-7H6l6-8z"/></svg></div><b>غابة الكلمات</b><span class="state">قريباً</span></div>
+        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l10 17H2L12 4z"/></svg></div><b>مصر الغامضة</b><span class="state">قريباً</span></div>
+        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h18l-2 6H5l-2-6z"/><path d="M12 2v11M12 3l7 9h-7z"/></svg></div><b>جزيرة الكنز</b><span class="state">قريباً</span></div>
+        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3 3.5 4.5 7 4.5 10.5L12 17l-4.5-4.5C7.5 9 9 5.5 12 2z"/><path d="M7 16l-2 5 4-1.5M17 16l2 5-4-1.5"/></svg></div><b>أكاديمية الفضاء</b><span class="state">قريباً</span></div>
+        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg></div><b>المملكة المفقودة</b><span class="state">قريباً</span></div>
+      </div>
+      <p class="small center">المنطقة الأولى شغالة دلوقتي — باقي المناطق هتتفتح واحدة واحدة.</p>
+      <button id="btnCloseMenu" class="btn primary">رجوع للعب</button>
+    </div>
+    <div id="tabInv" class="tab-panel hidden">
+      <div class="slots" id="invSlots"></div>
+      <p class="small center">العناصر بتتفتح لما تخلص مهام المنطقة.</p>
+      <button class="btn primary close2">رجوع للعب</button>
+    </div>
+    <div id="tabAch" class="tab-panel hidden">
+      <div class="badges" id="achList"></div>
+      <button class="btn primary close2">رجوع للعب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Dialogue ===== -->
+<div id="dialogue" class="panel hidden">
+  <div class="dlg-head"><span id="dlgName">الحكيم</span></div>
+  <p id="dlgText"></p>
+  <button id="dlgNext" class="btn primary small-btn">متابعة</button>
+</div>
+
+<!-- ===== Quiz ===== -->
+<div id="quiz" class="panel hidden">
+  <div class="quiz-head">
+    <span id="quizTitle">اختبار القواعد</span>
+    <span id="quizProgress" class="qprog">1 / 3</span>
+  </div>
+  <p id="quizQ" class="quiz-q" dir="ltr"></p>
+  <div id="quizOptions" class="options"></div>
+  <div id="quizFeedback" class="feedback hidden"></div>
+  <button id="quizNext" class="btn primary small-btn hidden">التالي</button>
+</div>
+
+<!-- ===== Settings ===== -->
+<div id="settings" class="panel hidden">
+  <h2>الإعدادات</h2>
+  <div class="set-row">
+    <label>جودة الرسم</label>
+    <div class="seg" id="segQuality">
+      <button data-q="low">منخفضة</button>
+      <button data-q="medium">متوسطة</button>
+      <button data-q="high">عالية</button>
+    </div>
+  </div>
+  <div class="set-row">
+    <label>الصوت</label>
+    <div class="seg" id="segSound">
+      <button data-s="on">مفتوح</button>
+      <button data-s="off">مقفول</button>
+    </div>
+  </div>
+  <div class="set-row">
+    <label>حساسية الكاميرا</label>
+    <input id="camSens" type="range" min="0.5" max="2" step="0.1" value="1" />
+  </div>
+  <p class="small">تغيير الجودة بيعيد تحميل اللعبة بسرعة.</p>
+  <div class="row2">
+    <button id="btnResume" class="btn primary">رجوع للعب</button>
+    <button id="btnReset" class="btn ghost">تصفير التقدم</button>
+  </div>
+</div>
+
+<!-- ===== Help ===== -->
+<div id="help" class="panel hidden">
+  <h2>طريقة اللعب</h2>
+  <ul class="help-list">
+    <li><b>الكمبيوتر:</b> WASD أو الأسهم للحركة، Shift للجري، مسافة للنط، E للتفاعل، اسحب بالماوس لتدوير الكاميرا، عجلة الماوس للتقريب.</li>
+    <li><b>الموبايل:</b> الجويستيك الشمال للحركة، اسحب في نص الشاشة الأيمن لتدوير الكاميرا، والأزرار على اليمين للنط والتفاعل والجري.</li>
+    <li>كلّم الحكيم عند البوابة، وبعدها اذهب لدائرة الرون المضيئة وحلّ 3 أسئلة عشان البوابة تفتح.</li>
+    <li>جوّه القلعة فيه صندوق كنز: 3 أسئلة تانية تفتحه وتفتح بوابة المنطقة الجديدة.</li>
+  </ul>
+  <button id="btnHelpClose" class="btn primary">تمام</button>
+</div>
+
+<div id="rotateHint" class="rotate-hint hidden">🔄 لفّ الموبايل بالعرض لتجربة أحسن — تقدر تكمل بالطول عادي</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

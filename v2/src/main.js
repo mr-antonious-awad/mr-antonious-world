@@ -1040,52 +1040,58 @@ function dressEgyptian(model, kind, tint, gltf) {
   belt.rotation.x = Math.PI / 2; belt.position.y = y0 + H * 0.435; belt.scale.z = 0.84;
   model.add(belt);
 
-  const headY = y0 + H * 0.885;
+  // مكان الراس الحقيقي من عظمة Head (مش تخمين)
+  const headObj = model.getObjectByName('Head');
+  model.updateMatrixWorld(true);
+  const hp = new THREE.Vector3(0, y0 + H * 0.885, 0);
+  if (headObj) hp.setFromMatrixPosition(headObj.matrixWorld);
+  const hx = hp.x, hy = hp.y, hz = hp.z;
+
   if (isWoman) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x2a4356;
-    const crown = mesh(new THREE.SphereGeometry(H * 0.090, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.70), tarhaCol);
-    crown.position.set(0, headY + H * 0.004, 0);
-    crown.scale.set(1.02, 1.02, 1.05);
-    model.add(crown);
-    // طرحة مرمية على الكتفين، مفتوحة من قدام
-    const drapePts = [
-      [H * 0.086, headY - H * 0.02],
-      [H * 0.094, headY - H * 0.06],
-      [H * 0.108, headY - H * 0.11],
-      [H * 0.130, headY - H * 0.16],
-      [H * 0.152, headY - H * 0.21],
-      [H * 0.162, headY - H * 0.26]
+    // طرحة واحدة من فوق الراس ومرمية على الكتفين، مفتوحة من قدام
+    const scarfPts = [
+      [H * 0.034, hy + H * 0.082],
+      [H * 0.074, hy + H * 0.064],
+      [H * 0.096, hy + H * 0.030],
+      [H * 0.103, hy - H * 0.010],
+      [H * 0.114, hy - H * 0.060],
+      [H * 0.136, hy - H * 0.120],
+      [H * 0.158, hy - H * 0.190],
+      [H * 0.168, hy - H * 0.250]
     ];
-    const drape = mesh(clothShell(drapePts, { folds: 0.05, foldN: 10, seg: 30, gap: 1.7, zScale: 0.92 }), tarhaCol);
-    model.add(drape);
+    const scarf = mesh(clothShell(scarfPts, { folds: 0.045, foldN: 10, seg: 32, gap: 1.25, zScale: 0.95 }), tarhaCol);
+    scarf.position.set(hx, 0, hz);
+    model.add(scarf);
   } else if (isElder) {
-    // عمّة ملفوفة
     const wrap = mesh(clothShell([
-      [H * 0.070, headY + H * 0.070],
-      [H * 0.090, headY + H * 0.048],
-      [H * 0.100, headY + H * 0.020],
-      [H * 0.097, headY - H * 0.006],
-      [H * 0.082, headY - H * 0.024]
-    ], { folds: 0.09, foldN: 13, seg: 26 }), 0xece6d6);
+      [H * 0.052, hy + H * 0.068],
+      [H * 0.078, hy + H * 0.050],
+      [H * 0.092, hy + H * 0.022],
+      [H * 0.089, hy - H * 0.004],
+      [H * 0.076, hy - H * 0.022]
+    ], { folds: 0.10, foldN: 13, seg: 26 }), 0xece6d6);
+    wrap.position.set(hx, 0, hz);
     model.add(wrap);
-    const dome = mesh(new THREE.SphereGeometry(H * 0.072, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
-    dome.position.y = headY + H * 0.048;
+    const dome = mesh(new THREE.SphereGeometry(H * 0.064, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
+    dome.position.set(hx, hy + H * 0.052, hz);
     model.add(dome);
-    const tail = mesh(new THREE.BoxGeometry(H * 0.055, H * 0.115, H * 0.014), 0xe4ddc9);
-    tail.position.set(0, headY - H * 0.03, -H * 0.10);
+    const tail = mesh(new THREE.BoxGeometry(H * 0.050, H * 0.110, H * 0.012), 0xe4ddc9);
+    tail.position.set(hx, hy - H * 0.030, hz - H * 0.095);
     tail.rotation.x = 0.16;
     model.add(tail);
     const beard = mesh(new THREE.ConeGeometry(H * 0.030, H * 0.082, 12), 0xf3f0e8);
     beard.rotation.x = Math.PI; beard.scale.z = 0.55;
-    beard.position.set(0, headY - H * 0.078, H * 0.056);
+    beard.position.set(hx, hy - H * 0.080, hz + H * 0.052);
     model.add(beard);
   } else if (isKid) {
-    const cap = mesh(new THREE.SphereGeometry(H * 0.086, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), new THREE.Color(tint).offsetHSL(0, 0.05, -0.10).getHex());
-    cap.position.y = headY + H * 0.030;
+    const cap = mesh(new THREE.SphereGeometry(H * 0.082, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), new THREE.Color(tint).offsetHSL(0, 0.05, -0.10).getHex());
+    cap.position.set(hx, hy + H * 0.028, hz);
     model.add(cap);
   } else {
-    const cap = mesh(clothShell([[H * 0.082, headY + H * 0.050], [H * 0.086, headY + H * 0.030], [H * 0.084, headY + H * 0.012]],
+    const cap = mesh(clothShell([[H * 0.074, hy + H * 0.052], [H * 0.080, hy + H * 0.032], [H * 0.078, hy + H * 0.012]],
       { folds: 0.03, foldN: 10, seg: 20 }), new THREE.Color(tint).offsetHSL(0, 0, -0.14).getHex());
+    cap.position.set(hx, 0, hz);
     model.add(cap);
   }
   return model;

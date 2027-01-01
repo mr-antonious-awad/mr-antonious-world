@@ -29,6 +29,24 @@ export function terrainHeight(x, z) {
   return base * Math.min(corridor, plateau) * rim;
 }
 
+/* ---------------- PBR textures (Poly Haven, CC0) ---------------- */
+const texLoader = new THREE.TextureLoader();
+function loadTex(file, rx, ry, srgb) {
+  const t = texLoader.load('./assets/' + file);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+function pbr(name, rx, ry) {
+  return {
+    map: loadTex(name + '_diff.jpg', rx, ry, true),
+    normalMap: loadTex(name + '_norm.jpg', rx, ry, false),
+    roughnessMap: loadTex(name + '_rough.jpg', rx, ry, false)
+  };
+}
+
 /* ---------------- textures (procedural canvases) ---------------- */
 function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function toTex(c, rx = 1, ry = 1) {
@@ -173,10 +191,10 @@ function makeTerrain(scene) {
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const cGrass = new THREE.Color(0x5b8b3e);
-  const cGrass2 = new THREE.Color(0x74a04d);
-  const cDirt = new THREE.Color(0x9a8158);
-  const cRock = new THREE.Color(0x7d7a63);
+  const cGrass = new THREE.Color(0xa8c48e);
+  const cGrass2 = new THREE.Color(0xc6d9a8);
+  const cDirt = new THREE.Color(0xc9b189);
+  const cRock = new THREE.Color(0xbfbcae);
   const tmp = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
@@ -193,9 +211,9 @@ function makeTerrain(scene) {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({
-    map: groundNoiseTex(), vertexColors: true, roughness: 0.98, metalness: 0
-  });
+  const mat = new THREE.MeshStandardMaterial(Object.assign(pbr('grass', 46, 46), {
+    vertexColors: true, roughness: 1, metalness: 0, normalScale: new THREE.Vector2(0.8, 0.8)
+  }));
   const mesh = new THREE.Mesh(geo, mat);
   mesh.receiveShadow = true;
   scene.add(mesh);
@@ -234,7 +252,7 @@ function makePath(scene) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: dirtTex(1, 1), roughness: 1 }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 2, 12), { roughness: 1, metalness: 0, color: 0xd8cdb8 })));
   mesh.receiveShadow = true;
   scene.add(mesh);
   return mesh;
@@ -248,8 +266,8 @@ function makeTrees(scene, count, rnd) {
   const leafGeo2 = new THREE.ConeGeometry(1.5, 2.6, 7);
   leafGeo2.translate(0, 6.1, 0);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5b4128, roughness: 1 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b34, roughness: 1 });
-  const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x3d8241, roughness: 1 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f5b2b, roughness: 1 });
+  const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x3b6f33, roughness: 1 });
 
   const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, count);
   const leaves = new THREE.InstancedMesh(leafGeo, leafMat, count);
@@ -271,9 +289,15 @@ function makeTrees(scene, count, rnd) {
     s.set(sc, sc * (0.9 + rnd() * 0.35), sc);
     m.compose(p, q, s);
     trunks.setMatrixAt(placed, m); leaves.setMatrixAt(placed, m); leaves2.setMatrixAt(placed, m);
+    const c1 = new THREE.Color().setHSL(0.27 + rnd() * 0.06, 0.15 + rnd() * 0.2, 0.7 + rnd() * 0.3);
+    const c2 = new THREE.Color().setHSL(0.26 + rnd() * 0.07, 0.12 + rnd() * 0.2, 0.7 + rnd() * 0.3);
+    leaves.setColorAt(placed, c1);
+    leaves2.setColorAt(placed, c2);
     placed++;
   }
   trunks.count = leaves.count = leaves2.count = placed;
+  if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
+  if (leaves2.instanceColor) leaves2.instanceColor.needsUpdate = true;
   trunks.instanceMatrix.needsUpdate = true;
   leaves.instanceMatrix.needsUpdate = true;
   leaves2.instanceMatrix.needsUpdate = true;
@@ -328,18 +352,18 @@ function makeCastle(scene, colliders, quality) {
   root.position.set(CASTLE.x, 0, CASTLE.z);
   scene.add(root);
 
-  const wallStone = new THREE.MeshStandardMaterial({ map: stoneTex(4, 1.4), color: 0xd9d3c4, roughness: 0.92 });
-  const towerStone = new THREE.MeshStandardMaterial({ map: stoneTex(2, 2), color: 0xcfc8b8, roughness: 0.92 });
+  const wallStone = new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 5, 1.6), { color: 0xb9b6ac, roughness: 1, metalness: 0 }));
+  const towerStone = new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 2.4, 2.4), { color: 0xb2afa5, roughness: 1, metalness: 0 }));
   const roofMat = new THREE.MeshStandardMaterial({ color: 0x6d1f2b, roughness: 0.75, metalness: 0.05 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.8 });
-  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex(1, 2), color: 0xcbb08c, roughness: 0.9 });
+  const woodMat = new THREE.MeshStandardMaterial(Object.assign(pbr('wood', 1.6, 2.6), { color: 0xe8d3b4, roughness: 0.9 }));
   const ironMat = new THREE.MeshStandardMaterial({ color: 0x33373d, roughness: 0.55, metalness: 0.7 });
 
   const H = CASTLE.wallH, T = 1.8, HALF = CASTLE.half, GH = CASTLE.gateHalf;
 
   // أرضية الفناء
   const floor = new THREE.Mesh(new THREE.BoxGeometry(HALF * 2 - 1, 0.7, HALF * 2 - 1),
-    new THREE.MeshStandardMaterial({ map: stoneTex(7, 7), color: 0xbfb8a8, roughness: 0.95 }));
+    new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 7, 7), { color: 0xdcd4c2, roughness: 1, metalness: 0 })));
   floor.position.y = 0.3;
   floor.receiveShadow = true;
   root.add(floor);
@@ -363,7 +387,7 @@ function makeCastle(scene, colliders, quality) {
 
   // شرفات (crenellations)
   const crenGeo = new THREE.BoxGeometry(1.1, 1.15, T + 0.35);
-  const crenMat = new THREE.MeshStandardMaterial({ map: stoneTex(1, 1), color: 0xd2ccbd, roughness: 0.95 });
+  const crenMat = new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 1, 1), { color: 0xbab7ad, roughness: 1 }));
   const crenCount = 120;
   const crens = new THREE.InstancedMesh(crenGeo, crenMat, crenCount);
   crens.castShadow = crens.receiveShadow = true;
@@ -618,7 +642,7 @@ function makeSage(scene) {
 
 function makeChest(scene, colliders) {
   const g = new THREE.Group();
-  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex(1, 1), color: 0xd8b183, roughness: 0.85 });
+  const woodMat = new THREE.MeshStandardMaterial(Object.assign(pbr('wood', 1.4, 1), { color: 0xf0dcc0, roughness: 0.85 }));
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.3, metalness: 0.85 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.7, 1.9), woodMat);
   body.position.y = 0.85; body.castShadow = body.receiveShadow = true; g.add(body);
@@ -677,7 +701,7 @@ function makeChest(scene, colliders) {
 function makePortal(scene, colliders) {
   const g = new THREE.Group();
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.8 });
-  const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex(1, 2), color: 0xbfb8a8, roughness: 0.95 });
+  const stoneMat = new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 1, 2), { color: 0xb8b5ab, roughness: 1 }));
   [-1, 1].forEach((d) => {
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 6.4, 10), stoneMat);
     col.position.set(d * 3.3, 3.2, 0); col.castShadow = true; g.add(col);

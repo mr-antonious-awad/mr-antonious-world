@@ -622,7 +622,13 @@ function frame(now) {
 
   frames++; fpsT += dt;
   if (fpsT > 1) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; }
-  window.__dbg = { player, world, ui, state, interact: () => doInteract(), teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); } };
+  window.__dbg = {
+    player, world, ui, state,
+    interact: () => doInteract(),
+    teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); },
+    setView: (yaw, pitch) => { camYaw = yaw; if (typeof pitch === 'number') camPitch = pitch; },
+    getView: () => ({ camYaw, camPitch })
+  };
   window.__gc = { phase: state.phase, coins: state.coins, stars: state.stars, fps, pos: player.pos.toArray(), camYaw, camPitch, grounded: player.grounded, busy: ui.busy };
   requestAnimationFrame(frame);
 }

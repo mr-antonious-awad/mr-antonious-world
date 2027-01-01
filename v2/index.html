@@ -78,6 +78,7 @@
     <button id="btnRun" class="rbtn run" aria-label="جري">جري</button>
   </div>
 
+  <div id="areaTag" class="area-tag hidden">القلعة</div>
   <div id="prompt" class="prompt hidden"><span id="promptText">تفاعل</span></div>
   <div id="toast" class="toast"></div>
 </div>
@@ -88,6 +89,7 @@
     <div class="menu-tabs">
       <button data-tab="map" class="on">الخريطة</button>
       <button data-tab="inv">الحقيبة</button>
+      <button data-tab="quest">المهام</button>
       <button data-tab="ach">الإنجازات</button>
     </div>
     <div id="tabMap" class="tab-panel">
@@ -105,6 +107,10 @@
     <div id="tabInv" class="tab-panel hidden">
       <div class="slots" id="invSlots"></div>
       <p class="small center">العناصر بتتفتح لما تخلص مهام المنطقة.</p>
+      <button class="btn primary close2">رجوع للعب</button>
+    </div>
+    <div id="tabQuest" class="tab-panel hidden">
+      <div id="questList" class="quest-list"></div>
       <button class="btn primary close2">رجوع للعب</button>
     </div>
     <div id="tabAch" class="tab-panel hidden">
@@ -172,6 +178,19 @@
     <li>جوّه القلعة فيه صندوق كنز: 3 أسئلة تانية تفتحه وتفتح بوابة المنطقة الجديدة.</li>
   </ul>
   <button id="btnHelpClose" class="btn primary">تمام</button>
+</div>
+
+<div id="minigame" class="minigame hidden">
+  <div class="mg-top">
+    <div class="mg-stat">النقاط <b id="mgScore">0</b></div>
+    <div class="mg-stat">الوقت <b id="mgTime">60ث</b></div>
+    <div class="mg-stat" id="mgLives">❤❤❤</div>
+    <button id="mgClose" class="icon-btn" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="mg-target">طابِق الكلمة اللي معناها: <b id="mgTarget">—</b></div>
+  <canvas id="mgCanvas"></canvas>
+  <div id="mgBest" class="mg-best"></div>
+  <div id="mgMsg" class="mg-msg hidden"></div>
 </div>
 
 <div id="rotateHint" class="rotate-hint hidden">🔄 لفّ الموبايل بالعرض لتجربة أحسن — تقدر تكمل بالطول عادي</div>

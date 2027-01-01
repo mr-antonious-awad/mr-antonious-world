@@ -150,7 +150,14 @@ export function makeLake(scene, colliders, heightAt) {
   water.rotation.x = -Math.PI / 2;
   water.position.set(AREAS.lake.x, -1.2, AREAS.lake.z);
   g.add(water);
-  colliders.circles.push({ x: AREAS.lake.x, z: AREAS.lake.z, r: 29 });
+  // lake ring: حواف البحيرة مقفولة بالكامل، والداخل (الجزيرة) مفتوح
+  for (let i = 0; i < 16; i++) {
+    const ang = (i / 16) * Math.PI * 2;
+    if (Math.abs(Math.sin(ang) - 1) < 0.28) continue; // سيب باب عند الرصيف
+    colliders.circles.push({ x: AREAS.lake.x + Math.cos(ang) * 26, z: AREAS.lake.z + Math.sin(ang) * 26, r: 6.5 });
+  }
+  colliders.boxes.push({ x1: AREAS.lake.x + 2.2, x2: AREAS.lake.x + 12, z1: AREAS.lake.z + 20, z2: AREAS.lake.z + 30 });
+  colliders.boxes.push({ x1: AREAS.lake.x - 12, x2: AREAS.lake.x - 2.2, z1: AREAS.lake.z + 20, z2: AREAS.lake.z + 30 });
   // جزر صغيرة وحجارة شاطئ
   const rockMat = new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 2, 2), { color: 0x9a978c, roughness: 1 }));
   for (let i = 0; i < 12; i++) {

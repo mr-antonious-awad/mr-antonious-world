@@ -1054,8 +1054,9 @@ function dressEgyptian(model, kind, tint, gltf) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x2a4356;
     // طرحة واحدة من فوق الراس ومرمية على الكتفين، مفتوحة من قدام
     const scarfPts = [
-      [H * 0.046, hy + H * 0.112],
-      [H * 0.084, hy + H * 0.086],
+      [H * 0.008, hy + H * 0.148],
+      [H * 0.052, hy + H * 0.130],
+      [H * 0.086, hy + H * 0.092],
       [H * 0.101, hy + H * 0.042],
       [H * 0.103, hy - H * 0.010],
       [H * 0.114, hy - H * 0.060],

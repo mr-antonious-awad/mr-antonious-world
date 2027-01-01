@@ -414,6 +414,10 @@ const QUESTS = [
   { id: 'race', title: 'سباق الحلبات', desc: 'عدّي 5 حلبات بأسرع وقت', prog: () => (state.bestRace ? state.bestRace.toFixed(1) + ' ث' : 'لسه'), done: () => state.bestRace > 0 },
   { id: 'levers', title: 'لغز الرافعات', desc: 'اسحب الرافعات التلاتة', prog: () => state.levers + '/3', done: () => state.levers >= 3 },
   { id: 'people', title: 'أهل القرية', desc: 'كلّم كل الناس', prog: () => talkedTo.size + '/' + VILLAGERS.length, done: () => talkedTo.size >= VILLAGERS.length },
+  { id: 'bazaar', title: 'سوق البازار', desc: 'اشتري حاجة من دكان البازار', prog: () => (state.bought ? 'خلصت' : 'لسه'), done: () => !!state.bought },
+  { id: 'harbor', title: 'فلوكة الميناء', desc: 'اركب الفلوكة من ميناء النيل', prog: () => (state.islandVisited ? 'خلصت' : 'لسه'), done: () => !!state.islandVisited },
+  { id: 'temple', title: 'نقش المعبد', desc: 'احفظ نقش المسلة عند المعبد', prog: () => (state.templeDone ? 'خلصت' : 'لسه'), done: () => !!state.templeDone },
+  { id: 'oasis', title: 'عين الواحة', desc: 'اشرب من عين الواحة واسترجع صحتك', prog: () => (state.oasisDrink ? 'خلصت' : 'لسه'), done: () => !!state.oasisDrink },
   { id: 'island', title: 'جزيرة النيل', desc: 'اركب الفلوكة وافتح كنز الجزيرة', prog: () => (state.islandChest ? 'خلصت' : state.islandVisited ? 'وصلت الجزيرة' : 'لسه'), done: () => !!state.islandChest },
   { id: 'boss', title: 'زعيم القلعة', desc: 'اهزم زعيم بوابة القلعة', prog: () => (state.bossDone ? 'خلصت' : 'لسه'), done: () => !!state.bossDone },
   { id: 'arcade', title: 'ساحة الكلمات', desc: 'العب في كشك الأركيد واجيب 100 نقطة', prog: () => state.arcadeBest + '/100', done: () => state.arcadeBest >= 100 }
@@ -439,7 +443,7 @@ function saveGame() {
 function loadGame() {
   try {
     const d = JSON.parse(localStorage.getItem('gc_save2') || '{}');
-    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest', 'boots', 'hp', 'islandVisited', 'islandChest', 'bossDone'].forEach((k) => {
+    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest', 'boots', 'hp', 'islandVisited', 'islandChest', 'bossDone', 'templeDone', 'oasisDrink', 'bought'].forEach((k) => {
       if (typeof d[k] === 'number') state[k] = d[k];
     });
     if (Array.isArray(d.talked)) d.talked.forEach((t) => talkedTo.add(t));
@@ -656,6 +660,11 @@ function frame(now) {
     getMounted: () => (mountedHorse ? true : false),
     teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); },
     setView: (yaw, pitch) => { camYaw = yaw; if (typeof pitch === 'number') camPitch = pitch; },
+    setCam: (d, pitch, yaw) => {
+      if (typeof d === 'number') camDist = Math.max(2, Math.min(40, d));
+      if (typeof pitch === 'number') camPitch = Math.max(0.02, Math.min(1.2, pitch));
+      if (typeof yaw === 'number') camYaw = yaw;
+    },
     photoSpot: (tx, tz, dist = 24) => {
       const cs = world.colliders.circles, bs = world.colliders.boxes;
       const clear = (px, pz) => {
@@ -818,6 +827,7 @@ function renderShop() {
     const it = SHOP.find((x) => x.id === b.dataset.buy);
     if (!it || it.owned() || state.coins < it.price) { sfx.click(); return; }
     state.coins -= it.price;
+    state.bought = true;
     it.buy();
     ui.setCoins(state.coins);
     sfx.reward();
@@ -1041,6 +1051,33 @@ buildAll().then(() => {
           saveGame();
         });
       });
+    }
+  });
+  /* ---------------- المعبد والواحة: نقاط تفاعل ---------------- */
+  interactables.push({
+    id: 'obelisk', pos: new THREE.Vector3(119, 0, 73), r: 4.5,
+    label: state.templeDone ? 'المسلة اتحفظت' : 'احفظ نقش المسلة',
+    enabled: () => !state.templeDone,
+    action: () => {
+      state.templeDone = true;
+      addReward(15, 1);
+      sfx.reward();
+      ui.say('نقش المعبد', ['ده نقش قديم بيقول: «اللي بيتعلم، بيحكم النور». حفظته في مذكرتك.'], () => {
+        ui.toast('حفظت نقش المعبد! +15 عملة ونجمة ⭐', 2600);
+      });
+      saveGame();
+    }
+  });
+  interactables.push({
+    id: 'spring', pos: new THREE.Vector3(-136, 0, 46), r: 5.0,
+    label: state.oasisDrink ? 'شربت من العين' : 'اشرب من عين الواحة',
+    enabled: () => !state.oasisDrink,
+    action: () => {
+      state.oasisDrink = true;
+      state.hp = Math.min(100, state.hp + 25);
+      sfx.reward();
+      ui.toast('المية سقّعتك! رجعتلك 25% من صحتك 💧', 2600);
+      saveGame();
     }
   });
   initInteractables();

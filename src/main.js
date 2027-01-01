@@ -44,6 +44,7 @@ const state = {
   phase: 0, // 0 = كلّم الحكيم، 1 = اختبار البوابة، 2 = الكنز، 3 = البوابة، 4 = خلص
   coins: 0,
   stars: 0,
+  xp: 0,
   started: false,
   paused: false
 };
@@ -204,6 +205,8 @@ function pickQuestions(n) {
 function addReward(coins, stars) {
   state.coins += coins;
   state.stars += stars;
+  state.xp += coins * 2;
+  ui.setXp(state.xp);
   ui.setCoins(state.coins);
   ui.setStars(state.stars);
   sfx.coin();
@@ -347,6 +350,7 @@ function frame(now) {
 
   frames++; fpsT += dt;
   if (fpsT > 1) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; }
+  window.__dbg = { player, world, ui, state, interact: () => doInteract(), teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); } };
   window.__gc = { phase: state.phase, coins: state.coins, stars: state.stars, fps, pos: player.pos.toArray(), camYaw, camPitch, grounded: player.grounded, busy: ui.busy };
   requestAnimationFrame(frame);
 }

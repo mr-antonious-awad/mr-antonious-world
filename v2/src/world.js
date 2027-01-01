@@ -32,7 +32,7 @@ export function terrainHeight(x, z) {
   const bazaarFlat = smoothstep(26, 46, Math.hypot(x - 0, z - 92));
   const templeFlat = smoothstep(26, 46, Math.hypot(x - 130, z - 60));
   const oasisFlat = smoothstep(32, 54, Math.hypot(x + 140, z - 60));
-  const harborFlat = smoothstep(22, 40, Math.hypot(x - 84, z + 34));
+  const harborFlat = smoothstep(26, 46, Math.hypot(x - 84, z + 40));
   const rim = 1 + smoothstep(120, 180, Math.hypot(x, z)) * 1.3;
   let h = base * Math.min(corridor, plateau, village, bazaarFlat, templeFlat, oasisFlat, harborFlat) * rim;
   // جبل
@@ -904,7 +904,7 @@ export function buildWorld(scene, quality) {
   const race = makeRace(scene, terrainHeight);
   const levers = makeLeverPuzzle(scene, colliders, terrainHeight);
   const bazaar = makeBazaar(scene, colliders, terrainHeight, { x: 0, z: 92 });
-  const harbor = makeHarbor(scene, colliders, terrainHeight, { x: 84, z: -34 });
+  const harbor = makeHarbor(scene, colliders, terrainHeight, { x: 84, z: -40 });
   const temple = makeTemple(scene, colliders, terrainHeight, { x: 130, z: 60 });
   const oasis = makeOasis(scene, colliders, terrainHeight, { x: -140, z: 60 });
   const dayNight = makeDayNight(scene, sun, hemi);

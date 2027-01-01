@@ -92,18 +92,19 @@
       <button data-tab="map" class="on">الخريطة</button>
       <button data-tab="inv">الحقيبة</button>
       <button data-tab="quest">المهام</button>
+      <button data-tab="shop">الدكان</button>
       <button data-tab="ach">الإنجازات</button>
     </div>
     <div id="tabMap" class="tab-panel">
       <div class="islands">
-        <div class="island open" data-zone="castle"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V9h2V6h3v3h2V6h3v3h2V6h3v3h2v12h-6v-5h-4v5H3z"/></svg></div><b>قلعة القواعد</b><span class="state">مفتوحة</span></div>
-        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l6 8h-3.5l5 7H15v5H9v-5H4.5l5-7H6l6-8z"/></svg></div><b>غابة الكلمات</b><span class="state">قريباً</span></div>
-        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l10 17H2L12 4z"/></svg></div><b>مصر الغامضة</b><span class="state">قريباً</span></div>
-        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h18l-2 6H5l-2-6z"/><path d="M12 2v11M12 3l7 9h-7z"/></svg></div><b>جزيرة الكنز</b><span class="state">قريباً</span></div>
-        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3 3.5 4.5 7 4.5 10.5L12 17l-4.5-4.5C7.5 9 9 5.5 12 2z"/><path d="M7 16l-2 5 4-1.5M17 16l2 5-4-1.5"/></svg></div><b>أكاديمية الفضاء</b><span class="state">قريباً</span></div>
-        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></svg></div><b>المملكة المفقودة</b><span class="state">قريباً</span></div>
+        <div class="island open ready" data-travel="castle"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V9h2V6h3v3h2V6h3v3h2V6h3v3h2v12h-6v-5h-4v5H3z"/></svg></div><b>قلعة القواعد</b><span class="state">السفر</span></div>
+        <div class="island open ready" data-travel="bazaar"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10l9-6 9 6v2H3v-2zM5 13h14l-1 8H6l-1-8z"/></svg></div><b>البازار المصري</b><span class="state">السفر</span></div>
+        <div class="island open ready" data-travel="harbor"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2h2v3h3l-4 5-4-5h3V2zM4 14h16l-3 7H7l-3-7z"/></svg></div><b>ميناء النيل</b><span class="state">السفر</span></div>
+        <div class="island open ready" data-travel="temple"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l10 17H2L12 3z"/></svg></div><b>المعبد القديم</b><span class="state">السفر</span></div>
+        <div class="island open ready" data-travel="oasis"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3 3.5 4.5 7 4.5 10.5L12 17l-4.5-4.5C7.5 9 9 5.5 12 2z"/><path d="M7 16l-2 5 4-1.5M17 16l2 5-4-1.5"/></svg></div><b>واحة النخيل</b><span class="state">السفر</span></div>
+        <div class="island"><div class="isl-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18M5 18c2-4 5-6 7-6s5 2 7 6"/><path d="M12 12V4"/></svg></div><b>جزيرة النيل</b><span class="state">قريباً</span></div>
       </div>
-      <p class="small center">المنطقة الأولى شغالة دلوقتي — باقي المناطق هتتفتح واحدة واحدة.</p>
+      <p class="small center">دوس على أي منطقة عشان تسافر ليها فورًا.</p>
       <button id="btnCloseMenu" class="btn primary">رجوع للعب</button>
     </div>
     <div id="tabInv" class="tab-panel hidden">
@@ -113,6 +114,11 @@
     </div>
     <div id="tabQuest" class="tab-panel hidden">
       <div id="questList" class="quest-list"></div>
+      <button class="btn primary close2">رجوع للعب</button>
+    </div>
+    <div id="tabShop" class="tab-panel hidden">
+      <div class="shop-top">🪙 <b id="shopCoins">0</b> عملة</div>
+      <div id="shopList" class="shop-list"></div>
       <button class="btn primary close2">رجوع للعب</button>
     </div>
     <div id="tabAch" class="tab-panel hidden">

@@ -314,6 +314,11 @@ function initInteractables() {
     { id: 'chest', pos: world.chest.pos, r: 4.2, label: 'افتح الصندوق', action: openChest, enabled: () => state.phase === 2 },
     { id: 'portal', pos: world.portal.pos, r: 4.6, label: 'ادخل البوابة', action: usePortal, enabled: () => state.phase >= 2 }
   );
+  villagerNodes.forEach((v) => {
+    const data = VILLAGERS.find((x) => x.id === v.id);
+    interactables.push({ id: 'npc_' + v.id, pos: v.pos, r: 3.6, label: 'كلّم ' + data.name, action: () => talkTo(v), enabled: () => true });
+  });
+  );
 }
 
 let active = null;
@@ -417,6 +422,7 @@ function frame(now) {
   mmTimer += dt;
   if (mmTimer > 0.12) { mmTimer = 0; drawMinimap(); }
 
+  villagerNodes.forEach((v) => { if (v.mixer) v.mixer.update(dt); });
   world.update(dt, elapsed);
   world.followShadow(player.pos);
   updateInteract();
@@ -539,8 +545,73 @@ function loadNPC() {
   }, undefined, (e) => console.warn('npc load failed', e));
 }
 
+/* ---------------- ناس في العالم (مش أسئلة) ---------------- */
+const VILLAGERS = [
+  { id: 'merchant', name: 'سالم التاجر', x: 9, z: 13, tint: 0x6d7f4a, lines: [
+    'أهلاً بيك يا بطل! أنا سالم، ببيع الحاجات اللي بتجيب حظ.',
+    'القلعة اللي قصادك دي فيها كنز، بس بوابتها مقفولة برون سحري.',
+    'كلّم الحكيم اللي واقف عند البوابة، هو اللي يعرف سر الرون.'
+  ] },
+  { id: 'farmer', name: 'فاطمة الفلاحة', x: -11, z: 19, tint: 0x8a5a3a, lines: [
+    'الغلة وحشة السنة دي، والأرض عايزة ميّة.',
+    'لو شفت حجر لامع في الحقل قولي، يمكن يكون حاجة نافعة.'
+  ] },
+  { id: 'kid', name: 'الطفل يوسف', x: 6, z: 25, tint: 0x4a5f8a, lines: [
+    'إنت شفت الحصان اللي عند البوابة؟ بيجري أسرع مني بكتير!',
+    'أنا نفسي أبقى حارس قلعة لما أكبر… بس الأول لازم أعرف القواعد 😅'
+  ] }
+];
+const villagerNodes = [];
+const talkedTo = new Set();
+
+function loadVillagers() {
+  VILLAGERS.forEach((v) => {
+    const y = terrainHeight(v.x, v.z);
+    const node = { id: v.id, pos: new THREE.Vector3(v.x, y, v.z) };
+    const group = new THREE.Group();
+    group.position.set(v.x, y, v.z);
+    group.rotation.y = Math.atan2(0 - v.x, 24 - v.z);
+    scene.add(group);
+    node.group = group;
+    new GLTFLoader().load('./assets/soldier.glb', (gltf) => {
+      const m = gltf.scene;
+      const box = new THREE.Box3().setFromObject(m);
+      const h = box.max.y - box.min.y || 1;
+      m.scale.setScalar(1.85 / h);
+      box.setFromObject(m);
+      m.position.y = -box.min.y;
+      m.traverse((o) => {
+        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material = o.material.clone(); o.material.color = new THREE.Color(v.tint); } }
+      });
+      group.add(m);
+      const mixer = new THREE.AnimationMixer(m);
+      const idle = gltf.animations.find((c) => c.name === 'Idle');
+      if (idle) mixer.clipAction(idle).play();
+      node.mixer = mixer;
+    }, undefined, () => {});
+    villagerNodes.push(node);
+  });
+}
+
+function talkTo(v) {
+  const data = VILLAGERS.find((x) => x.id === v.id);
+  ui.say(data.name, data.lines, () => {
+    if (!talkedTo.has(v.id)) {
+      talkedTo.add(v.id);
+      addReward(5, 0);
+      if (talkedTo.size === VILLAGERS.length) {
+        addReward(20, 1);
+        ui.toast('مهمة جانبية: كلّمت كل أهل القرية! +20 عملة ونجمة ⭐', 3500);
+      } else {
+        ui.toast(`كلّمت ${talkedTo.size} من ${VILLAGERS.length} من أهل القرية`, 2200);
+      }
+    }
+  });
+}
+
 buildAll().then(() => {
   loadNPC();
+  loadVillagers();
   initInteractables();
   onResize();
   ui.setProgress(1, 'جاهز!');

@@ -146,6 +146,7 @@ export function makeLake(scene, colliders, heightAt) {
   water.rotation.x = -Math.PI / 2;
   water.position.set(AREAS.lake.x, -1.2, AREAS.lake.z);
   g.add(water);
+  colliders.circles.push({ x: AREAS.lake.x, z: AREAS.lake.z, r: 29 });
   // جزر صغيرة وحجارة شاطئ
   const rockMat = new THREE.MeshStandardMaterial(Object.assign(pbr('cobble', 2, 2), { color: 0x9a978c, roughness: 1 }));
   for (let i = 0; i < 12; i++) {

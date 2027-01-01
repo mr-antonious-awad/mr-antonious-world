@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeVillage, makeLake, makeGems, makeHiddenChests, makeRace, makeLeverPuzzle } from './content.js';
+import { makeBazaar, makeHarbor, makeTemple, makeOasis, makeDayNight } from './areas.js';
 
 /* ============================================================
    عالم «قلعة القواعد» — كل حاجة مولّدة بالكود (مفيش أصول خارجية)
@@ -27,8 +28,13 @@ export function terrainHeight(x, z) {
   const corridor = smoothstep(9, 26, Math.abs(x));
   const plateau = smoothstep(34, 54, Math.hypot(x, z - CASTLE.z));
   const village = smoothstep(26, 44, Math.hypot(x - 62, z - 26));
+  // أماكن مصرية جديدة: سوق، معبد، واحة — أرض مستوية زي القرية
+  const bazaarFlat = smoothstep(26, 46, Math.hypot(x - 0, z - 92));
+  const templeFlat = smoothstep(26, 46, Math.hypot(x - 130, z - 60));
+  const oasisFlat = smoothstep(32, 54, Math.hypot(x + 140, z - 60));
+  const harborFlat = smoothstep(22, 40, Math.hypot(x - 84, z + 34));
   const rim = 1 + smoothstep(120, 180, Math.hypot(x, z)) * 1.3;
-  let h = base * Math.min(corridor, plateau, village) * rim;
+  let h = base * Math.min(corridor, plateau, village, bazaarFlat, templeFlat, oasisFlat, harborFlat) * rim;
   // جبل
   const dh = Math.hypot(x + 84, z + 86);
   h += smoothstep(52, 8, dh) * 17;
@@ -897,6 +903,11 @@ export function buildWorld(scene, quality) {
   const chests = makeHiddenChests(scene, colliders, terrainHeight);
   const race = makeRace(scene, terrainHeight);
   const levers = makeLeverPuzzle(scene, colliders, terrainHeight);
+  const bazaar = makeBazaar(scene, colliders, terrainHeight, { x: 0, z: 92 });
+  const harbor = makeHarbor(scene, colliders, terrainHeight, { x: 84, z: -34 });
+  const temple = makeTemple(scene, colliders, terrainHeight, { x: 130, z: 60 });
+  const oasis = makeOasis(scene, colliders, terrainHeight, { x: -140, z: 60 });
+  const dayNight = makeDayNight(scene, sun, hemi);
   const sage = makeSage(scene);
   const chest = makeChest(scene, colliders);
   const portal = makePortal(scene, colliders);
@@ -906,6 +917,7 @@ export function buildWorld(scene, quality) {
   return {
     colliders, sky, sun, hemi, castle, sage, chest, portal, rune,
     village, lake, gems, chests, race, levers,
+    bazaar, harbor, temple, oasis, dayNight,
     heightAt: terrainHeight,
     followShadow(p) {
       sun.position.copy(p).add(sunOffset);
@@ -922,6 +934,7 @@ export function buildWorld(scene, quality) {
       chests.update(dt, t);
       race.update(dt, t);
       levers.update(dt);
+      dayNight.update(dt, false);
       if (lake.water) lake.water.material.opacity = 0.88 + Math.sin(t * 0.8) * 0.05;
       clouds.rotation.y += dt * 0.004;
     }

@@ -595,6 +595,86 @@ export function makeOasis(scene, colliders, heightAt, center) {
 /* ============================================================
    ليل ونهار — الشمس والسماء والفوج بيتغيروا مع الوقت
    ============================================================ */
+
+/* ---------------- جزيرة النيل ---------------- */
+export function makeIsland(scene, colliders, heightAt, center) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const cx = center.x, cz = center.z;
+  const topY = heightAt(cx, cz);
+
+  // شط رملي
+  const sandMat = new THREE.MeshStandardMaterial(Object.assign(sandTex(3, 3), { color: 0xe8d3a3, roughness: 1 }));
+  const beach = new THREE.Mesh(new THREE.CircleGeometry(9.5, 36), sandMat);
+  beach.rotation.x = -Math.PI / 2;
+  beach.position.set(cx, topY + 0.06, cz);
+  beach.receiveShadow = true;
+  g.add(beach);
+
+  // نخل حوالين الجزيرة
+  for (let i = 0; i < 7; i++) {
+    const ang = (i / 7) * Math.PI * 2 + 0.4;
+    const r = 7.5 + (i % 3) * 1.6;
+    g.add(makePalm(heightAt, cx + Math.cos(ang) * r, cz + Math.sin(ang) * r, 0.8 + (i % 4) * 0.09));
+  }
+
+  // shrine صغير: 4 أعمدة + سقف + صندوق دهب
+  const stoneMat = new THREE.MeshStandardMaterial(Object.assign(pbr('brick', 1, 1), { color: 0xd8c9a8, roughness: 1 }));
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a521, metalness: 0.9, roughness: 0.28 });
+  const shrine = new THREE.Group();
+  shrine.position.set(cx, topY, cz - 5.2);
+  for (let i = 0; i < 4; i++) {
+    const px = (i < 2 ? -1 : 1) * 2.1, pz = (i % 2 === 0 ? -1 : 1) * 1.8;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 3.4, 10), stoneMat);
+    col.position.set(px, 1.7, pz);
+    col.castShadow = col.receiveShadow = true;
+    shrine.add(col);
+  }
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.5, 4.8), stoneMat);
+  roof.position.y = 3.6;
+  roof.castShadow = true;
+  shrine.add(roof);
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), goldMat);
+  chest.position.set(0, 0.5, 0);
+  chest.castShadow = true;
+  shrine.add(chest);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.22, 1.15), goldMat);
+  lid.position.set(0, 1.08, -0.1);
+  lid.rotation.x = -0.35;
+  shrine.add(lid);
+  g.add(shrine);
+  colliders.circles.push({ x: cx, z: cz - 5.2, r: 3.2 });
+
+  // فلوكة راسية على شط الجزيرة
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6f5133, roughness: 0.92 });
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xf3e7cd, roughness: 0.95, side: THREE.DoubleSide });
+  const boat = new THREE.Group();
+  boat.position.set(cx + 8.5, topY - 1.1, cz + 5.5);
+  boat.rotation.y = -0.5;
+  const hull = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.7, 8.5, 10, 1, false, 0, Math.PI), woodMat);
+  hull.rotation.z = Math.PI / 2;
+  hull.rotation.y = Math.PI / 2;
+  hull.scale.set(1, 1, 0.6);
+  hull.castShadow = true;
+  boat.add(hull);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 8, 6), woodMat);
+  mast.position.set(0, 4.1, 0.2);
+  boat.add(mast);
+  const sailShape = new THREE.Shape();
+  sailShape.moveTo(0, 0);
+  sailShape.lineTo(5.6, 0.3);
+  sailShape.lineTo(0.2, 7.4);
+  sailShape.lineTo(0, 0);
+  const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), sailMat);
+  sail.position.set(0.1, 0.6, 0.3);
+  sail.rotation.y = Math.PI / 2;
+  sail.castShadow = true;
+  boat.add(sail);
+  g.add(boat);
+
+  return { group: g, center: new THREE.Vector3(cx, topY, cz), boat };
+}
+
 export function makeDayNight(scene, sun, hemi) {
   const dayColor = new THREE.Color(0xfff2d4);
   const duskColor = new THREE.Color(0xff9d5c);

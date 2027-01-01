@@ -977,8 +977,9 @@ function dressEgyptian(model, kind, tint, gltf) {
     [waistR * 1.02, y0 + H * 0.36],
     [waistR, y0 + H * 0.44],
     [waistR * 1.06, y0 + H * 0.56],
-    [chestR, y0 + H * 0.66],
-    [chestR * 0.90, topY]
+    [chestR, y0 + H * 0.64],
+    [chestR * 0.72, y0 + H * 0.72],
+    [H * 0.062, topY]
   ];
   const robe = mesh(lathe(robePts), robeCol);
   robe.scale.z = 0.82;
@@ -991,13 +992,13 @@ function dressEgyptian(model, kind, tint, gltf) {
   const headY = y0 + H * 0.885;
   if (isWoman) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x223a4a;
-    const hood = mesh(new THREE.SphereGeometry(H * 0.074, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.60), tarhaCol);
-    hood.position.set(0, headY + H * 0.012, -H * 0.006);
-    hood.scale.set(1.04, 1.10, 1.06);
+    const hood = mesh(new THREE.SphereGeometry(H * 0.082, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.78), tarhaCol);
+    hood.position.set(0, headY + H * 0.008, H * 0.012);
+    hood.scale.set(1.06, 1.05, 1.08);
     model.add(hood);
-    const drape = mesh(new THREE.CylinderGeometry(H * 0.056, H * 0.105, H * 0.22, 16, 1, true), tarhaCol);
-    drape.position.set(0, headY - H * 0.13, -H * 0.008);
-    drape.scale.z = 0.88;
+    const drape = mesh(new THREE.CylinderGeometry(H * 0.062, H * 0.125, H * 0.26, 16, 1, true), tarhaCol);
+    drape.position.set(0, headY - H * 0.14, H * 0.012);
+    drape.scale.z = 0.92;
     model.add(drape);
   } else if (isElder) {
     const turban = mesh(new THREE.TorusGeometry(H * 0.082, H * 0.030, 10, 20), 0xece6d6);

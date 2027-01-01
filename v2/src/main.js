@@ -921,39 +921,89 @@ const talkedTo = new Set();
 /* ---------------- شخصيات مصرية (فلاح/ست بطرح/شيخ بعمة/عيال) ---------------- */
 const SKIN_TONES = [0xc68642, 0xa9662f, 0xd29a63, 0x8d5524];
 function dressEgyptian(model, kind, tint, gltf) {
-  const cloth = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, side: THREE.DoubleSide });
-  const head = model.getObjectByName('Head');
-  const hips = model.getObjectByName('Hips');
+  const cloth = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, side: THREE.DoubleSide, metalness: 0.0 });
   const skin = SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)];
-  // لون البشرة
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const H = box.max.y - box.min.y || 1;
+  const y0 = box.min.y;
+
+  // ألوان: بشرة + هدوم
+  const fixMat = (mt) => {
+    const c = mt.clone();
+    const n = (c.name || '').toLowerCase();
+    if (n.includes('skin')) c.color = new THREE.Color(skin);
+    else if (n.includes('eye')) { /* سيبها */ }
+    else {
+      const base = new THREE.Color(tint);
+      c.color = base.offsetHSL(0, 0, (Math.random() - 0.5) * 0.07);
+    }
+    c.roughness = 0.95; c.metalness = 0.0;
+    return c;
+  };
   model.traverse((o) => {
     if (!o.isMesh || !o.material) return;
-    o.material = o.material.clone();
-    if (/skin/i.test(o.material.name || '')) o.material.color = new THREE.Color(skin);
-    else if (/pants/i.test(o.material.name || '') || /beige|brown/i.test(o.material.name || '')) o.material.color = new THREE.Color(tint);
+    o.material = Array.isArray(o.material) ? o.material.map(fixMat) : fixMat(o.material);
+    o.castShadow = true; o.receiveShadow = true;
   });
-  const add = (parent, mesh, y, z) => { if (!parent) return; mesh.position.set(0, y || 0, z || 0); mesh.castShadow = true; parent.add(mesh); };
-  if (kind === 'woman' || kind === 'girl') {
-    // جلابية طويلة
-    const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.52, 1.05, 12, 1, true), cloth(tint));
-    add(hips, dress, -0.52, 0);
-    // طرحة على الراس
-    const tarha = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.72), cloth(kind === 'girl' ? 0xd9b4c0 : 0x2f4858));
-    add(head, tarha, 0.02, -0.01);
-    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.30, 0.52, 12, 1, true), cloth(kind === 'girl' ? 0xd9b4c0 : 0x2f4858));
-    add(head, drape, -0.26, -0.02);
-  } else if (kind === 'elder') {
-    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.55, 1.1, 12, 1, true), cloth(0xf2ede2));
-    add(hips, robe, -0.55, 0);
-    const turban = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.075, 8, 16), cloth(0xe8e2d2));
+
+  const mesh = (geo, col) => { const m = new THREE.Mesh(geo, cloth(col)); m.castShadow = true; m.receiveShadow = true; return m; };
+  const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+
+  const isWoman = kind === 'woman' || kind === 'girl';
+  const isElder = kind === 'elder';
+  const robeCol = isElder ? 0xf0ead9 : (isWoman ? new THREE.Color(tint).offsetHSL(0, 0.05, 0.06).getHex() : new THREE.Color(tint).offsetHSL(0, -0.05, 0.22).getHex());
+  const hemR = H * (isWoman ? 0.155 : 0.145);
+  const waistR = H * 0.098;
+  const chestR = H * 0.108;
+  const topY = y0 + H * (isWoman ? 0.62 : 0.60);
+  const robePts = [
+    [0.0, y0 + H * 0.02],
+    [hemR * 0.92, y0 + H * 0.03],
+    [hemR, y0 + H * 0.10],
+    [hemR * 0.86, y0 + H * 0.26],
+    [waistR * 1.05, y0 + H * 0.38],
+    [waistR, y0 + H * 0.46],
+    [chestR, y0 + H * 0.56],
+    [chestR * 0.92, topY]
+  ];
+  const robe = mesh(lathe(robePts), robeCol);
+  robe.scale.z = 0.82;
+  model.add(robe);
+  // شريط وسط (حزام)
+  const belt = mesh(new THREE.CylinderGeometry(waistR * 1.12, waistR * 1.12, H * 0.035, 18, 1, true), isWoman ? 0x7a2f3a : 0x6b5540);
+  belt.position.y = y0 + H * 0.42; belt.scale.z = 0.84;
+  model.add(belt);
+
+  const headY = y0 + H * 0.885;
+  if (isWoman) {
+    const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x223a4a;
+    const hood = mesh(new THREE.SphereGeometry(H * 0.088, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66), tarhaCol);
+    hood.position.set(0, headY, -H * 0.004);
+    hood.scale.set(1.02, 1.06, 1.05);
+    model.add(hood);
+    const drape = mesh(new THREE.CylinderGeometry(H * 0.062, H * 0.118, H * 0.24, 16, 1, true), tarhaCol);
+    drape.position.set(0, headY - H * 0.14, -H * 0.008);
+    drape.scale.z = 0.88;
+    model.add(drape);
+  } else if (isElder) {
+    const turban = mesh(new THREE.TorusGeometry(H * 0.082, H * 0.030, 10, 20), 0xece6d6);
     turban.rotation.x = Math.PI / 2;
-    add(head, turban, 0.13, 0);
-    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 8), cloth(0xf5f5f5));
-    add(head, beard, -0.14, 0.12);
+    turban.position.y = headY + H * 0.045;
+    turban.scale.z = 1.05;
+    model.add(turban);
+    const cap = mesh(new THREE.SphereGeometry(H * 0.086, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
+    cap.position.y = headY + H * 0.028;
+    model.add(cap);
+    const beard = mesh(new THREE.ConeGeometry(H * 0.036, H * 0.10, 10), 0xf3f0e8);
+    beard.rotation.x = Math.PI;
+    beard.position.set(0, headY - H * 0.085, H * 0.055);
+    model.add(beard);
   } else {
-    // رجل بجلابية
-    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.5, 1.0, 12, 1, true), cloth(tint));
-    add(hips, robe, -0.5, 0);
+    // عمّة/طاقية بسيطة للراجل
+    const cap = mesh(new THREE.SphereGeometry(H * 0.084, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), new THREE.Color(tint).offsetHSL(0, 0, -0.12).getHex());
+    cap.position.y = headY + H * 0.032;
+    model.add(cap);
   }
   return model;
 }

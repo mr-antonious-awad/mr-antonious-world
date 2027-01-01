@@ -98,32 +98,65 @@ export function makePalm(heightAt, x, z, scale = 1) {
   const g = new THREE.Group();
   const y = heightAt(x, z);
   g.position.set(x, y, z);
-  const h = 7.2 * scale;
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.46 * scale, h, 8), M.trunk);
-  trunk.position.y = h / 2;
-  trunk.rotation.z = 0.05;
-  trunk.castShadow = true;
-  g.add(trunk);
+  const h = 7.6 * scale;
+  const segs = 8;
+  const bend = 0.16 * scale;
+  for (let i = 0; i < segs; i++) {
+    const r0 = (0.44 - i * 0.034) * scale;
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.9, r0, (h / segs) * 1.08, 9), M.trunk);
+    seg.position.y = (i + 0.5) * (h / segs);
+    seg.position.x = Math.sin(i * 0.4) * bend;
+    seg.castShadow = true;
+    g.add(seg);
+  }
   const crown = new THREE.Group();
-  crown.position.y = h - 0.25;
-  const n = 9;
+  crown.position.set(Math.sin(segs * 0.4) * bend, h - 0.1, 0);
+  const n = 12;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
-    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.5 * scale, 3.6 * scale, 4, 1, true), M.leaf);
-    frond.position.set(Math.cos(a) * 1.5 * scale, -0.35, Math.sin(a) * 1.5 * scale);
-    frond.rotation.z = Math.PI / 2 - 0.55;
+    const len = (3.4 + (i % 3) * 0.5) * scale;
+    const droop = 0.95 + (i % 2) * 0.18;
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.46 * scale, len, 4, 1, true), M.leaf);
+    frond.position.set(Math.cos(a) * len * 0.40, -0.3 - (i % 2) * 0.22, Math.sin(a) * len * 0.40);
+    frond.rotation.z = Math.PI / 2 - droop;
     frond.rotation.y = -a;
     frond.castShadow = true;
     crown.add(frond);
   }
   for (let i = 0; i < 5; i++) {
-    const date = new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 6, 6), M.date);
-    const a = Math.random() * 6.283;
-    date.position.set(Math.cos(a) * 0.55, -0.75, Math.sin(a) * 0.55);
-    crown.add(date);
+    const a = (i / 5) * Math.PI * 2 + 0.5;
+    const nut = new THREE.Mesh(new THREE.SphereGeometry(0.27 * scale, 8, 7), M.date);
+    nut.position.set(Math.cos(a) * 0.55 * scale, -0.55, Math.sin(a) * 0.55 * scale);
+    nut.castShadow = true;
+    crown.add(nut);
   }
   g.add(crown);
   return g;
+}
+
+/* ---------- شوال توابل بشكل شوال حقيقي ---------- */
+function makeSack(color, scale = 1) {
+  const pts = [
+    new THREE.Vector2(0.02, 0),
+    new THREE.Vector2(0.30, 0.03),
+    new THREE.Vector2(0.42, 0.26),
+    new THREE.Vector2(0.40, 0.55),
+    new THREE.Vector2(0.24, 0.74),
+    new THREE.Vector2(0.13, 0.84),
+    new THREE.Vector2(0.10, 0.90)
+  ];
+  const bag = new THREE.Mesh(new THREE.LatheGeometry(pts, 10),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.96 }));
+  bag.scale.setScalar(scale);
+  bag.castShadow = bag.receiveShadow = true;
+  const grp = new THREE.Group();
+  grp.add(bag);
+  const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.10 * scale, 0.13 * scale, 0.12 * scale, 8),
+    new THREE.MeshStandardMaterial({ color: 0xd8c9a6, roughness: 1 }));
+  tie.position.y = 0.9 * scale;
+  tie.castShadow = true;
+  grp.add(tie);
+  return grp;
 }
 
 /* ============================================================
@@ -190,11 +223,9 @@ export function makeBazaar(scene, colliders, heightAt, center) {
       }
     } else if (kind === 1) {
       for (let k = 0; k < 4; k++) {
-        const sack = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6),
-          new THREE.MeshStandardMaterial({ color: spiceCols[k % spiceCols.length], roughness: 0.95 }));
-        sack.scale.set(1, 0.8, 1);
-        sack.position.set(-1.1 + k * 0.72, 1.4, 0);
-        sack.castShadow = true;
+        const sack = makeSack(spiceCols[k % spiceCols.length], 0.95);
+        sack.position.set(-1.15 + k * 0.76, 1.17, 0);
+        sack.rotation.y = k * 0.7;
         stall.add(sack);
       }
     } else {
@@ -231,6 +262,65 @@ export function makeBazaar(scene, colliders, heightAt, center) {
       colliders.circles.push({ x: p.x, z: p.z, r: 0.8 });
     }
   });
+
+  // عربة خشب بحجرين
+  const cart = new THREE.Group();
+  const cartX = cx - 11, cartZ = cz + 9;
+  cart.position.set(cartX, heightAt(cartX, cartZ), cartZ);
+  cart.rotation.y = 0.6;
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.3, 1.7), wood);
+  bed.position.y = 1.0; bed.castShadow = bed.receiveShadow = true;
+  cart.add(bed);
+  [-1, 1].forEach((side) => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.6, 0.12), wood);
+    rail.position.set(0, 1.35, side * 0.8);
+    cart.add(rail);
+  });
+  [-1.1, 1.1].forEach((wx) => {
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.14, 8, 14), wood);
+    wheel.position.set(wx, 0.62, 0.92);
+    wheel.castShadow = true;
+    cart.add(wheel);
+    const wheel2 = wheel.clone();
+    wheel2.position.z = -0.92;
+    cart.add(wheel2);
+  });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 6), wood);
+  shaft.rotation.z = Math.PI / 2.4;
+  shaft.position.set(2.2, 0.95, 0);
+  cart.add(shaft);
+  for (let k = 0; k < 3; k++) {
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 0.75, 10), clay);
+    jar.position.set(-1 + k * 0.9, 1.5, 0);
+    jar.castShadow = true;
+    cart.add(jar);
+  }
+  g.add(cart);
+  colliders.circles.push({ x: cartX, z: cartZ, r: 2.2 });
+
+  // حبل فوانيس معلّقة بين كشكين
+  const lampMat = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xffa733, emissiveIntensity: 1.2 });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x7a6a4a, roughness: 1 });
+  const a1 = 0.3, a2 = 0.3 + Math.PI / 3;
+  const p1 = new THREE.Vector3(cx + Math.cos(a1) * 15, 0, cz + Math.sin(a1) * 15);
+  const p2 = new THREE.Vector3(cx + Math.cos(a2) * 15, 0, cz + Math.sin(a2) * 15);
+  const ropeMid = p1.clone().add(p2).multiplyScalar(0.5);
+  const ropeLen = p1.distanceTo(p2);
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, ropeLen, 5), ropeMat);
+  rope.position.set(ropeMid.x, heightAt(ropeMid.x, ropeMid.z) + 3.4, ropeMid.z);
+  rope.rotation.z = Math.PI / 2;
+  rope.rotation.y = -Math.atan2(p2.z - p1.z, p2.x - p1.x);
+  g.add(rope);
+  for (let k = 1; k <= 3; k++) {
+    const t = k / 4;
+    const lx = p1.x + (p2.x - p1.x) * t, lz = p1.z + (p2.z - p1.z) * t;
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), lampMat);
+    lamp.position.set(lx, heightAt(lx, lz) + 3.0, lz);
+    g.add(lamp);
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 4), ropeMat);
+    chain.position.set(lx, heightAt(lx, lz) + 3.25, lz);
+    g.add(chain);
+  }
 
   // صرّاف/بائع وسط السوق + فانوس معلّق
   const stallCenter = new THREE.Group();

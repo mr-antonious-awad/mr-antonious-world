@@ -381,6 +381,24 @@ function updateInteract() {
   else ui.hidePrompt();
 }
 
+/* ---------------- تركيب الحصان ---------------- */
+let mountedHorse = null;
+function toggleMount(horse) {
+  if (mountedHorse) {
+    const name = mountedHorse.name || 'الحصان';
+    mountedHorse = null;
+    player.speedMul = 1;
+    camDist = 6.8;
+    ui.toast('نزلت من ' + name, 1600);
+    return;
+  }
+  mountedHorse = horse;
+  player.speedMul = 1.85;
+  camDist = 8.6;
+  sfx.reward();
+  ui.toast('ركبت الحصان! اضغط «جري» وهتلاقي نفسك طاير 🐴', 2600);
+}
+
 function doInteract() {
   if (ui.busy) return;
   if (active) active.action();
@@ -614,6 +632,10 @@ function frame(now) {
   if (saveTimer > 6) { saveTimer = 0; saveGame(); }
   villagerNodes.forEach((v) => { if (v.mixer) v.mixer.update(dt); });
   if (world.animals) world.animals.update(dt, elapsed, player.pos);
+  if (mountedHorse) {
+    mountedHorse.group.position.set(player.pos.x, terrainHeight(player.pos.x, player.pos.z), player.pos.z);
+    mountedHorse.group.rotation.y = player.yaw;
+  }
   world.update(dt, elapsed);
   world.followShadow(player.pos);
   updateInteract();
@@ -845,9 +867,10 @@ buildAll().then(() => {
     world.animals = animals;
     animals.list.filter((a) => a.interactive).forEach((a, i) => {
       interactables.push({
-        id: 'animal_' + i, pos: a.pos, r: 4.0, label: 'اقترب من ال' + a.name,
+        id: 'animal_' + i, pos: a.pos, r: 4.0, label: a.kind === 'horse' ? (mountedHorse === a ? 'انزل من الحصان' : 'اركب ' + a.name) : 'اقترب من ال' + a.name,
         enabled: () => true,
         action: () => {
+          if (a.kind === 'horse') { toggleMount(a); return; }
           if (!a.used) {
             a.used = true;
             addReward(a.reward, 0);

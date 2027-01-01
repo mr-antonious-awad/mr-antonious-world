@@ -28,7 +28,7 @@ export const AREAS = {
   hill: { x: -84, z: -86, r: 40, name: 'تل الفراعنة' },
   castle: { x: 0, z: -45, r: 30, name: 'القلعة' },
   bazaar: { x: 0, z: 92, r: 34, name: 'السوق القديم' },
-  harbor: { x: 84, z: -34, r: 26, name: 'الميناء والفلوكة' },
+  harbor: { x: 84, z: -40, r: 28, name: 'الميناء والفلوكة' },
   temple: { x: 130, z: 60, r: 32, name: 'المعبد القديم' },
   oasis: { x: -140, z: 60, r: 38, name: 'الواحة والصحرا' }
 };

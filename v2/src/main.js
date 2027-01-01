@@ -448,6 +448,7 @@ function openArcade() {
     state.paused = false;
     last = performance.now();
   });
+  window.__arena = arena;
   arena.start();
   state.paused = true;
 }
@@ -514,6 +515,7 @@ function frame(now) {
   last = now;
   elapsed += dt;
 
+  if (state.paused) { requestAnimationFrame(frame); return; }
   if (state.started && !ui.busy && !state.paused) {
     readKeyboard();
     combineInput();

@@ -156,3 +156,58 @@ h1{margin:6px 0 2px;font-size:clamp(26px,7vw,40px);letter-spacing:.5px;
 .chip.lvl b{color:#fff}
 .xpbar{position:absolute;top:46px;right:8px;width:96px;height:5px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
 .xpbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#39d6c0,#8be9c0);transition:width .4s}
+
+/* ===== أزرار الحركة البديلة ===== */
+.dpad{position:absolute;left:18px;bottom:calc(158px + var(--safe-b));display:grid;
+  grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:3px;pointer-events:none;opacity:.92}
+.dp{pointer-events:auto;border:1px solid rgba(212,175,55,.38);background:rgba(10,16,32,.5);
+  color:#f4d97a;border-radius:9px;font-size:12px;display:flex;align-items:center;justify-content:center;
+  font-family:inherit;padding:0;touch-action:none}
+.dp.on{background:rgba(212,175,55,.55);color:#1a1305}
+.dp.up{grid-area:1/2}.dp.left{grid-area:2/1}.dp.right{grid-area:2/3}.dp.down{grid-area:3/2}
+/* ===== بالعرض (landscape) ===== */
+@media (orientation: landscape){
+  .joystick{width:104px;height:104px;left:20px;bottom:calc(14px + var(--safe-b))}
+  .dpad{left:140px;bottom:calc(12px + var(--safe-b));grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px)}
+  .btns{right:16px;bottom:calc(12px + var(--safe-b))}
+  .rbtn.jump{width:64px;height:64px;font-size:22px}
+  .rbtn.run{width:48px;height:48px;font-size:17px}
+  .rbtn.interact{width:74px;height:40px}
+  .prompt{bottom:calc(120px + var(--safe-b))}
+  .panel{max-height:92vh;width:min(680px,88vw)}
+  .objective{font-size:12.5px}
+  .hud-top{top:calc(6px + var(--safe-t))}
+  .rotate-hint{display:none}
+}
+
+/* ===== شاشة القائمة (خريطة/حقيبة/إنجازات) ===== */
+.screen-menu{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(18,30,60,.96),rgba(6,9,18,.98));padding:14px}
+.menu-card{width:min(760px,96vw);max-height:94vh;overflow:auto;padding:14px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(20,30,58,.96),rgba(8,12,24,.98));
+  border:1px solid rgba(212,175,55,.45);box-shadow:0 24px 70px rgba(0,0,0,.7)}
+.menu-tabs{display:flex;gap:6px;margin-bottom:12px}
+.menu-tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);color:#cfd7e8;font-family:inherit;font-size:13.5px;font-weight:700}
+.menu-tabs button.on{background:linear-gradient(180deg,#f4d97a,#d4af37);color:#1a1305;border-color:transparent}
+.islands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.island{position:relative;padding:14px 8px 10px;border-radius:16px;text-align:center;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(58,86,140,.55),rgba(12,20,40,.9));
+  border:1px solid rgba(255,255,255,.14);filter:saturate(.7)}
+.island b{display:block;font-size:13px;margin-top:4px}
+.island .state{font-size:11px;color:#b9c0d4}
+.island.open{border-color:var(--gold);box-shadow:0 0 22px rgba(212,175,55,.35),inset 0 0 30px rgba(212,175,55,.12)}
+.island.open .state{color:var(--good);font-weight:700}
+.isl-icon{font-size:26px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.slot{aspect-ratio:1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;
+  background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.16);color:#8d97ad}
+.slot.has{background:radial-gradient(circle at 40% 30%,rgba(212,175,55,.35),rgba(20,30,58,.9));
+  border:1px solid var(--gold);color:#fff}
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.badge{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13px}
+.badge.got{background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.5)}
+.badge .bi{font-size:22px}
+.center{text-align:center}
+@media (max-width:520px){ .islands{grid-template-columns:repeat(2,1fr)} .slots{grid-template-columns:repeat(4,1fr)} }

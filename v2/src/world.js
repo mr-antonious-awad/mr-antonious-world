@@ -380,7 +380,7 @@ function makeRocks(scene, count, rnd) {
 function makeMountains(scene, rnd) {
   const g = new THREE.Group();
   // هضاب بعيدة بلون الصحرا (مش مثلثات زرقا)
-  const hillMat = new THREE.MeshStandardMaterial({ color: 0xcdb693, roughness: 1, flatShading: true });
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0xa8926e, roughness: 1, flatShading: true });
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + rnd() * 0.2;
     const r = 168 + rnd() * 44;
@@ -391,9 +391,10 @@ function makeMountains(scene, rnd) {
     g.add(cone);
   }
   // أهرامات ساندستون بعيدة جدًا على الأفق (مهزومة بالهوا، بره منطقة اللعب)
-  const sand1 = new THREE.MeshStandardMaterial({ color: 0x99794f, roughness: 1 });
-  const sand2 = new THREE.MeshStandardMaterial({ color: 0x91734b, roughness: 1 });
-  const sand3 = new THREE.MeshStandardMaterial({ color: 0x896c45, roughness: 1 });
+  // ألوان مدروسة عشان الأهرامات تبان رمليّة مهزومة بالهوا، مش بيضا (بدون إضاءة + بدون ضباب)
+  const sand1 = new THREE.MeshBasicMaterial({ color: 0xb4a992, fog: false });
+  const sand2 = new THREE.MeshBasicMaterial({ color: 0xaca18a, fog: false });
+  const sand3 = new THREE.MeshBasicMaterial({ color: 0xa49982, fog: false });
   [[-560, 150, 44, 56, sand1], [-640, 0, 36, 46, sand2], [-500, 320, 26, 33, sand3]].forEach(([x, z, rad, h, mat]) => {
     const pyr = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 4, 1), mat);
     pyr.position.set(x, h / 2 - 10, z);

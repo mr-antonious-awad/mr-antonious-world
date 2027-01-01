@@ -7,6 +7,7 @@ import { Sfx } from './audio.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { AREAS } from './content.js';
 import { WordArena } from './minigame.js';
+import { makeAnimals } from './animals.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ---------------- إعدادات الجودة ---------------- */
@@ -370,7 +371,7 @@ const QUESTS = [
   { id: 'chests', title: 'الكنوز المخبّية', desc: '3 صناديق في الغابة والبحيرة والجبل', prog: () => state.hiddenChests + '/3', done: () => state.hiddenChests >= 3 },
   { id: 'race', title: 'سباق الحلبات', desc: 'عدّي 5 حلبات بأسرع وقت', prog: () => (state.bestRace ? state.bestRace.toFixed(1) + ' ث' : 'لسه'), done: () => state.bestRace > 0 },
   { id: 'levers', title: 'لغز الرافعات', desc: 'اسحب الرافعات التلاتة', prog: () => state.levers + '/3', done: () => state.levers >= 3 },
-  { id: 'people', title: 'أهل القرية', desc: 'كلّم كل الناس', prog: () => talkedTo.size + '/3', done: () => talkedTo.size >= 3 },
+  { id: 'people', title: 'أهل القرية', desc: 'كلّم كل الناس', prog: () => talkedTo.size + '/' + VILLAGERS.length, done: () => talkedTo.size >= VILLAGERS.length },
   { id: 'arcade', title: 'ساحة الكلمات', desc: 'العب في كشك الأركيد واجيب 100 نقطة', prog: () => state.arcadeBest + '/100', done: () => state.arcadeBest >= 100 }
 ];
 function renderQuests() {
@@ -590,6 +591,7 @@ function frame(now) {
   saveTimer += dt;
   if (saveTimer > 6) { saveTimer = 0; saveGame(); }
   villagerNodes.forEach((v) => { if (v.mixer) v.mixer.update(dt); });
+  if (world.animals) world.animals.update(dt, elapsed, player.pos);
   world.update(dt, elapsed);
   world.followShadow(player.pos);
   updateInteract();
@@ -723,6 +725,18 @@ const VILLAGERS = [
     'الغلة وحشة السنة دي، والأرض عايزة ميّة.',
     'لو شفت حجر لامع في الحقل قولي، يمكن يكون حاجة نافعة.'
   ] },
+  { id: 'smith', name: 'الحداد كريم', x: 68, z: 44, tint: 0x5a4a3a, lines: [
+    'أنا بحدّد السيوف من 20 سنة. سيفك ده محتاج شغل.',
+    'لو جبتلي 3 جواهر من الغابة هعملك حاجة تفرحك.'
+  ] },
+  { id: 'guard', name: 'الحارس طارق', x: -8, z: -6, tint: 0x3a4a6a, lines: [
+    'ممنوع حد يدخل القلعة غير اللي يحل الرون.',
+    'أنا واقف هنا من الصبح، شفت حصان بيجري ورا الطيور!'
+  ] },
+  { id: 'girl', name: 'الطفلة مريم', x: 56, z: 30, tint: 0x8a4a6a, lines: [
+    'بتعرف تلعب «ساحة الكلمات»؟ أنا جبت 90 نقطة!',
+    'الكشك اللي هناك ده أحلى حاجة في القرية.'
+  ] },
   { id: 'kid', name: 'الطفل يوسف', x: 6, z: 25, tint: 0x4a5f8a, lines: [
     'إنت شفت الحصان اللي عند البوابة؟ بيجري أسرع مني بكتير!',
     'أنا نفسي أبقى حارس قلعة لما أكبر… بس الأول لازم أعرف القواعد 😅'
@@ -780,6 +794,26 @@ buildAll().then(() => {
   loadNPC();
   loadVillagers();
   loadGame();
+  makeAnimals(scene, terrainHeight).then((animals) => {
+    world.animals = animals;
+    animals.list.filter((a) => a.interactive).forEach((a, i) => {
+      interactables.push({
+        id: 'animal_' + i, pos: a.pos, r: 4.0, label: 'اقترب من ال' + a.name,
+        enabled: () => true,
+        action: () => {
+          if (!a.used) {
+            a.used = true;
+            addReward(a.reward, 0);
+            sfx.reward();
+            ui.toast('مسحت على ال' + a.name + '! +' + a.reward + ' عملات', 2400);
+            saveGame();
+          } else {
+            ui.toast('ال' + a.name + ' مبسوط منك 🐴', 1600);
+          }
+        }
+      });
+    });
+  });
   initInteractables();
   onResize();
   ui.setProgress(1, 'جاهز!');

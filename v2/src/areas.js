@@ -474,7 +474,8 @@ export function makeTemple(scene, colliders, heightAt, center) {
   g.add(sand);
 
   const stone = new THREE.MeshStandardMaterial({ color: 0xcdb489, roughness: 0.95 });
-  const carved = new THREE.MeshStandardMaterial({ map: hieroTex(), roughness: 0.95 });
+  const hieroT = hieroTex();
+  const carved = new THREE.MeshStandardMaterial({ map: hieroT, bumpMap: hieroT, bumpScale: 0.45, roughness: 0.95, color: 0xd9c49a });
 
   // منصة
   const base = new THREE.Mesh(new THREE.BoxGeometry(24, 1.1, 20), stone);

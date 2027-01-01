@@ -391,9 +391,9 @@ function makeMountains(scene, rnd) {
     g.add(cone);
   }
   // أهرامات ساندستون بعيدة جدًا على الأفق (مهزومة بالهوا، بره منطقة اللعب)
-  const sand1 = new THREE.MeshStandardMaterial({ color: 0xa8895f, roughness: 1 });
-  const sand2 = new THREE.MeshStandardMaterial({ color: 0x9e8058, roughness: 1 });
-  const sand3 = new THREE.MeshStandardMaterial({ color: 0x94794f, roughness: 1 });
+  const sand1 = new THREE.MeshStandardMaterial({ color: 0x99794f, roughness: 1 });
+  const sand2 = new THREE.MeshStandardMaterial({ color: 0x91734b, roughness: 1 });
+  const sand3 = new THREE.MeshStandardMaterial({ color: 0x896c45, roughness: 1 });
   [[-560, 150, 44, 56, sand1], [-640, 0, 36, 46, sand2], [-500, 320, 26, 33, sand3]].forEach(([x, z, rad, h, mat]) => {
     const pyr = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 4, 1), mat);
     pyr.position.set(x, h / 2 - 10, z);

@@ -310,8 +310,8 @@ function makeTrees(scene, count, rnd) {
     for (let b = 0; b < BLOBS; b++) {
       const ang = (b / BLOBS) * Math.PI * 2 + rnd();
       const rad = b === 0 ? 0 : spread * (0.6 + rnd() * 0.6);
-      const bs = (b === 0 ? 1.9 : 1.15 + rnd() * 0.7) * sc;
-      p.set(x + Math.cos(ang) * rad, baseY + (b === 0 ? 0.7 : -0.5 + rnd() * 1.4) * sc, z + Math.sin(ang) * rad);
+      const bs = (b === 0 ? 2.3 : 1.5 + rnd() * 0.8) * sc;
+      p.set(x + Math.cos(ang) * rad, baseY + (b === 0 ? 0.9 : -0.3 + rnd() * 1.6) * sc, z + Math.sin(ang) * rad);
       q.setFromEuler(new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3));
       s.set(bs, bs * 0.85, bs);
       m.compose(p, q, s);
@@ -327,6 +327,8 @@ function makeTrees(scene, count, rnd) {
   trunks.instanceMatrix.needsUpdate = true;
   blobs.instanceMatrix.needsUpdate = true;
   if (blobs.instanceColor) blobs.instanceColor.needsUpdate = true;
+  trunks.computeBoundingSphere(); blobs.computeBoundingSphere();
+  trunks.frustumCulled = false; blobs.frustumCulled = false;
   scene.add(trunks, blobs);
   return [trunks, blobs];
 }

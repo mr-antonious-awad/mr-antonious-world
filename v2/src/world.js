@@ -379,16 +379,34 @@ function makeRocks(scene, count, rnd) {
 
 function makeMountains(scene, rnd) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x7c93b8, roughness: 1, flatShading: true });
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2 + rnd() * 0.2;
-    const r = 150 + rnd() * 45;
-    const h = 26 + rnd() * 42;
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(h * 0.55, h, 5), mat);
+  // هضاب بعيدة بلون الصحرا (مش مثلثات زرقا)
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0xcdb693, roughness: 1, flatShading: true });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + rnd() * 0.2;
+    const r = 168 + rnd() * 44;
+    const h = 9 + rnd() * 15;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(h * 1.9, h, 9), hillMat);
     cone.position.set(Math.cos(a) * r, h / 2 - 6, Math.sin(a) * r - 40);
     cone.rotation.y = rnd() * 3;
     g.add(cone);
   }
+  // أهرامات ساندستون حقيقية في الصحرا الغربية
+  const sand1 = new THREE.MeshStandardMaterial({ color: 0xe0c795, roughness: 0.95 });
+  const sand2 = new THREE.MeshStandardMaterial({ color: 0xd6bb85, roughness: 0.95 });
+  const sand3 = new THREE.MeshStandardMaterial({ color: 0xcdb27c, roughness: 0.95 });
+  [[-238, 46, 30, 38, sand1], [-272, 8, 24, 30, sand2], [-214, 96, 16, 20, sand3]].forEach(([x, z, rad, h, mat]) => {
+    const pyr = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 4, 1), mat);
+    pyr.position.set(x, h / 2 - 4, z);
+    pyr.rotation.y = Math.PI / 4;
+    pyr.castShadow = false;
+    pyr.receiveShadow = true;
+    g.add(pyr);
+    // وش مضيء خفيف على الضلع الشمالي
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.34, h * 0.34, 4, 1), sand1);
+    cap.position.set(x, h - 4 - h * 0.17, z);
+    cap.rotation.y = Math.PI / 4;
+    g.add(cap);
+  });
   scene.add(g);
   return g;
 }

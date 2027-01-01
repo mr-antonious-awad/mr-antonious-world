@@ -383,18 +383,20 @@ function updateInteract() {
 
 /* ---------------- تركيب الحصان ---------------- */
 let mountedHorse = null;
+function syncSpeed() {
+  player.speedMul = (mountedHorse ? 1.85 : 1) * (state.boots ? 1.2 : 1);
+  camDist = mountedHorse ? 8.6 : 6.8;
+}
 function toggleMount(horse) {
   if (mountedHorse) {
     const name = mountedHorse.name || 'الحصان';
     mountedHorse = null;
-    player.speedMul = 1;
-    camDist = 6.8;
+    syncSpeed();
     ui.toast('نزلت من ' + name, 1600);
     return;
   }
   mountedHorse = horse;
-  player.speedMul = 1.85;
-  camDist = 8.6;
+  syncSpeed();
   sfx.reward();
   ui.toast('ركبت الحصان! اضغط «جري» وهتلاقي نفسك طاير 🐴', 2600);
 }
@@ -435,12 +437,13 @@ function saveGame() {
 function loadGame() {
   try {
     const d = JSON.parse(localStorage.getItem('gc_save2') || '{}');
-    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest'].forEach((k) => {
+    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest', 'boots', 'hp'].forEach((k) => {
       if (typeof d[k] === 'number') state[k] = d[k];
     });
     if (Array.isArray(d.talked)) d.talked.forEach((t) => talkedTo.add(t));
     if (typeof d.x === 'number' && typeof d.z === 'number') { player.pos.set(d.x, terrainHeight(d.x, d.z), d.z); }
     ui.setCoins(state.coins); ui.setStars(state.stars); ui.setXp(state.xp);
+    if (state.boots) syncSpeed();
     if (state.phase >= 2) { world.castle.open(); world.rune.active = false; }
     if (state.phase >= 3) { world.chest.open(); world.portal.unlock(); }
   } catch (e) {}
@@ -721,7 +724,7 @@ function renderAch() {
     `<div class="badge ${a.got ? 'got' : ''}"><span class="bi">${a.got ? ICONS[a.i] : ICONS.lock}</span><span><b>${a.n}</b><br><span style="opacity:.75;font-size:12px">${a.d}</span></span></div>`).join('');
 }
 function openMenu() {
-  renderInv(); renderAch(); renderQuests();
+  renderInv(); renderAch(); renderQuests(); renderShop();
   menuEl.classList.remove('hidden');
   state.paused = true;
   showTab('map');
@@ -735,6 +738,63 @@ document.getElementById('btnMenu').addEventListener('click', () => { sfx.click()
 document.getElementById('btnCloseMenu').addEventListener('click', () => { sfx.click(); closeMenu(); });
 document.querySelectorAll('.close2').forEach((b) => b.addEventListener('click', () => { sfx.click(); closeMenu(); }));
 document.querySelectorAll('.menu-tabs button').forEach((b) => b.addEventListener('click', () => { sfx.click(); showTab(b.dataset.tab); }));
+/* ---------------- السفر السريع من الخريطة ---------------- */
+const TRAVEL = {
+  castle: { x: 0, z: 28, name: 'قلعة القواعد' },
+  bazaar: { x: 0, z: 84, name: 'البازار المصري' },
+  harbor: { x: 84, z: -46, name: 'ميناء النيل' },
+  temple: { x: 130, z: 52, name: 'المعبد القديم' },
+  oasis: { x: -140, z: 52, name: 'واحة النخيل' }
+};
+function fastTravel(zone) {
+  const t = TRAVEL[zone];
+  if (!t) return;
+  if (mountedHorse) mountedHorse = null;
+  player.pos.x = t.x; player.pos.z = t.z;
+  player.pos.y = terrainHeight(t.x, t.z);
+  if (player.vel && player.vel.set) player.vel.set(0, 0, 0);
+  syncSpeed();
+  closeMenu();
+  sfx.reward();
+  ui.toast('وصلت ' + t.name, 2200);
+}
+document.querySelectorAll('#tabMap .island[data-travel]').forEach((el) => {
+  el.addEventListener('click', () => { sfx.click(); fastTravel(el.dataset.travel); });
+});
+
+/* ---------------- الدكان ---------------- */
+const SHOP = [
+  { id: 'boots', icon: '\u{1F45F}', name: 'حذاء سريع', desc: 'سرعتك تزيد 20% على طول', price: 25,
+    owned: () => !!state.boots, buy: () => { state.boots = true; syncSpeed(); } },
+  { id: 'water', icon: '\u{1F3FA}', name: 'قربة مية', desc: 'ترجّعلك 40% من الصحة', price: 10,
+    owned: () => false, buy: () => { state.hp = Math.min(100, state.hp + 40); } },
+  { id: 'star', icon: '\u{2B50}', name: 'بركة الحكيم', desc: 'نجمة زيادة في رصيدك', price: 45,
+    owned: () => false, buy: () => { state.stars += 1; if (ui.setStars) ui.setStars(state.stars); } }
+];
+function renderShop() {
+  const box = document.getElementById('shopList');
+  const cEl = document.getElementById('shopCoins');
+  if (!box) return;
+  if (cEl) cEl.textContent = state.coins;
+  box.innerHTML = SHOP.map((it) => {
+    const own = it.owned();
+    const can = state.coins >= it.price && !own;
+    return '<div class="shop-item"><span class="si">' + it.icon + '</span>' +
+      '<span class="st"><b>' + it.name + '</b><span>' + it.desc + '</span></span>' +
+      '<button data-buy="' + it.id + '" ' + (can ? '' : 'disabled') + '>' + (own ? 'معاك' : it.price + ' 🪙') + '</button></div>';
+  }).join('');
+  box.querySelectorAll('button[data-buy]').forEach((b) => b.addEventListener('click', () => {
+    const it = SHOP.find((x) => x.id === b.dataset.buy);
+    if (!it || it.owned() || state.coins < it.price) { sfx.click(); return; }
+    state.coins -= it.price;
+    it.buy();
+    ui.setCoins(state.coins);
+    sfx.reward();
+    ui.toast('اشتريت ' + it.name + '!', 2000);
+    saveGame(); renderShop();
+  }));
+}
+
 
 /* ---------------- resize ---------------- */
 function checkOrientation() {

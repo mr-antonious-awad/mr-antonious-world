@@ -1,0 +1,540 @@
+import * as THREE from 'three';
+
+/* ============================================================
+   أماكن مصرية جديدة: السوق القديم، الميناء والفلوكة، المعبد القديم، الواحة
+   كل حاجة مولّدة بالكود (مفيش أصول خارجية) — خفيفة على الموبايل
+   ============================================================ */
+
+const texLoader = new THREE.TextureLoader();
+
+function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function canvasTex(c, rx = 1, ry = 1, srgb = true) {
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* ---------- تكستشر رمل ---------- */
+function sandTex(rx = 10, ry = 10) {
+  const c = cvs(256, 256), x = c.getContext('2d');
+  x.fillStyle = '#d9bd8a';
+  x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) {
+    const g = 190 + Math.random() * 50;
+    x.fillStyle = `rgba(${g},${g * 0.87},${g * 0.63},${0.25 + Math.random() * 0.35})`;
+    const r = 1 + Math.random() * 3.4;
+    x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, r, 0, 6.283); x.fill();
+  }
+  for (let i = 0; i < 26; i++) {
+    x.strokeStyle = 'rgba(180,150,100,0.22)';
+    x.lineWidth = 1 + Math.random() * 2;
+    x.beginPath();
+    const y0 = Math.random() * 256;
+    x.moveTo(0, y0);
+    x.bezierCurveTo(80, y0 + 12, 170, y0 - 12, 256, y0 + 4);
+    x.stroke();
+  }
+  return canvasTex(c, rx, ry);
+}
+
+/* ---------- تكستشر قماش الخيام (خطوط مصرية) ---------- */
+function clothTex() {
+  const c = cvs(128, 128), x = c.getContext('2d');
+  const cols = ['#b23a2e', '#f2e6c8', '#1f6f4a', '#f2e6c8'];
+  for (let i = 0; i < 8; i++) {
+    x.fillStyle = cols[i % cols.length];
+    x.fillRect(0, i * 16, 128, 16);
+  }
+  x.fillStyle = 'rgba(0,0,0,0.14)';
+  for (let i = 0; i < 128; i += 8) x.fillRect(i, 0, 1, 128);
+  return canvasTex(c, 3, 1);
+}
+
+/* ---------- تكستشر حجر رملي بخرطوش ---------- */
+function hieroTex() {
+  const c = cvs(256, 256), x = c.getContext('2d');
+  x.fillStyle = '#cbb187';
+  x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) {
+    x.fillStyle = `rgba(150,120,80,${Math.random() * 0.25})`;
+    x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  x.strokeStyle = '#5d4a2c';
+  x.fillStyle = '#5d4a2c';
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 6; col++) {
+      const px = 18 + col * 38, py = 24 + row * 60;
+      x.lineWidth = 2.4;
+      const kind = Math.floor(Math.random() * 5);
+      x.beginPath();
+      if (kind === 0) { x.ellipse(px + 12, py + 18, 9, 14, 0, 0, 6.283); x.stroke(); }
+      else if (kind === 1) { x.moveTo(px, py + 30); x.lineTo(px + 12, py); x.lineTo(px + 24, py + 30); x.stroke(); }
+      else if (kind === 2) { x.rect(px + 2, py + 6, 20, 24); x.stroke(); x.beginPath(); x.moveTo(px + 12, py + 6); x.lineTo(px + 12, py + 30); x.stroke(); }
+      else if (kind === 3) { x.arc(px + 12, py + 14, 7, 0, 6.283); x.stroke(); x.beginPath(); x.moveTo(px + 12, py + 21); x.lineTo(px + 12, py + 32); x.stroke(); }
+      else { x.moveTo(px + 2, py + 10); x.bezierCurveTo(px + 10, py, px + 16, py + 26, px + 24, py + 14); x.stroke(); }
+    }
+  }
+  return canvasTex(c, 1, 1);
+}
+
+/* ============================================================
+   نخلة
+   ============================================================ */
+const palmMats = {};
+function palmMaterials() {
+  if (!palmMats.trunk) {
+    palmMats.trunk = new THREE.MeshStandardMaterial({ color: 0x8a6b45, roughness: 0.95 });
+    palmMats.leaf = new THREE.MeshStandardMaterial({ color: 0x3f7a34, roughness: 0.85, side: THREE.DoubleSide });
+    palmMats.date = new THREE.MeshStandardMaterial({ color: 0xb5761f, roughness: 0.8 });
+  }
+  return palmMats;
+}
+
+export function makePalm(heightAt, x, z, scale = 1) {
+  const M = palmMaterials();
+  const g = new THREE.Group();
+  const y = heightAt(x, z);
+  g.position.set(x, y, z);
+  const h = 7.2 * scale;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.46 * scale, h, 8), M.trunk);
+  trunk.position.y = h / 2;
+  trunk.rotation.z = 0.05;
+  trunk.castShadow = true;
+  g.add(trunk);
+  const crown = new THREE.Group();
+  crown.position.y = h - 0.25;
+  const n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const frond = new THREE.Mesh(new THREE.ConeGeometry(0.5 * scale, 3.6 * scale, 4, 1, true), M.leaf);
+    frond.position.set(Math.cos(a) * 1.5 * scale, -0.35, Math.sin(a) * 1.5 * scale);
+    frond.rotation.z = Math.PI / 2 - 0.55;
+    frond.rotation.y = -a;
+    frond.castShadow = true;
+    crown.add(frond);
+  }
+  for (let i = 0; i < 5; i++) {
+    const date = new THREE.Mesh(new THREE.SphereGeometry(0.22 * scale, 6, 6), M.date);
+    const a = Math.random() * 6.283;
+    date.position.set(Math.cos(a) * 0.55, -0.75, Math.sin(a) * 0.55);
+    crown.add(date);
+  }
+  g.add(crown);
+  return g;
+}
+
+/* ============================================================
+   السوق القديم — خيام وقماش وفخار وتوابل
+   ============================================================ */
+export function makeBazaar(scene, colliders, heightAt, center) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const cx = center.x, cz = center.z;
+  const CY = heightAt(cx, cz);
+
+  const sandMat = new THREE.MeshStandardMaterial({ map: sandTex(9, 9), color: 0xe8d6ad, roughness: 1 });
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(34, 40), sandMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(cx, CY + 0.06, cz);
+  ground.receiveShadow = true;
+  g.add(ground);
+
+  const cloth = new THREE.MeshStandardMaterial({ map: clothTex(), roughness: 0.9, side: THREE.DoubleSide });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.9 });
+  const clay = new THREE.MeshStandardMaterial({ color: 0xa9613c, roughness: 0.85 });
+  const crateMat = new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.9 });
+  const spiceCols = [0xc0392b, 0xd4a017, 0x8e5a1f, 0x6b8e23, 0xb5651d];
+
+  // 6 أكشاك حوالين الساحة
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    const r = 13 + (i % 2) * 2.5;
+    const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+    const y = heightAt(x, z);
+    const stall = new THREE.Group();
+    stall.position.set(x, y, z);
+    stall.rotation.y = -a + Math.PI / 2;
+
+    // منضدة
+    const table = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.25, 1.5), wood);
+    table.position.y = 1.05; table.castShadow = table.receiveShadow = true;
+    stall.add(table);
+    [-1.4, 1.4].forEach((sx) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.05, 0.16), wood);
+      leg.position.set(sx, 0.52, 0);
+      stall.add(leg);
+    });
+    // أعمدة + شمسية
+    [-1.7, 1.7].forEach((sx) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.1, 6), wood);
+      post.position.set(sx, 1.55, -0.75);
+      post.castShadow = true;
+      stall.add(post);
+    });
+    const canopy = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2, 1, 1), cloth);
+    canopy.rotation.x = -Math.PI / 2 + 0.12;
+    canopy.position.set(0, 3.15, 0.1);
+    canopy.castShadow = true;
+    stall.add(canopy);
+    // بضاعة على المنضدة
+    const kind = i % 3;
+    if (kind === 0) {
+      for (let k = 0; k < 5; k++) {
+        const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.62, 10), clay);
+        jar.position.set(-1.2 + k * 0.6, 1.5, 0);
+        jar.castShadow = true;
+        stall.add(jar);
+      }
+    } else if (kind === 1) {
+      for (let k = 0; k < 4; k++) {
+        const sack = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6),
+          new THREE.MeshStandardMaterial({ color: spiceCols[k % spiceCols.length], roughness: 0.95 }));
+        sack.scale.set(1, 0.8, 1);
+        sack.position.set(-1.1 + k * 0.72, 1.4, 0);
+        sack.castShadow = true;
+        stall.add(sack);
+      }
+    } else {
+      for (let k = 0; k < 3; k++) {
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.5, 8), cloth);
+        roll.rotation.z = Math.PI / 2;
+        roll.position.set(0, 1.28 + k * 0.42, 0);
+        stall.add(roll);
+      }
+    }
+    g.add(stall);
+    colliders.circles.push({ x, z, r: 1.9 });
+  }
+
+  // بضائع وسط الساحة: صناديق وفخار وتوابل
+  const mid = [
+    { x: cx + 3, z: cz - 2 }, { x: cx - 4, z: cz + 3 }, { x: cx + 1, z: cz + 6 },
+    { x: cx - 6, z: cz - 4 }, { x: cx + 7, z: cz + 2 }
+  ];
+  mid.forEach((p, i) => {
+    const y = heightAt(p.x, p.z);
+    if (i % 2 === 0) {
+      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1, 1.2), crateMat);
+      crate.position.set(p.x, y + 0.5, p.z);
+      crate.rotation.y = i;
+      crate.castShadow = crate.receiveShadow = true;
+      g.add(crate);
+      colliders.circles.push({ x: p.x, z: p.z, r: 0.9 });
+    } else {
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.62, 1.25, 12), clay);
+      jar.position.set(p.x, y + 0.62, p.z);
+      jar.castShadow = true;
+      g.add(jar);
+      colliders.circles.push({ x: p.x, z: p.z, r: 0.8 });
+    }
+  });
+
+  // صرّاف/بائع وسط السوق + فانوس معلّق
+  const stallCenter = new THREE.Group();
+  stallCenter.position.set(cx, CY, cz + 1.5);
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 1.4), wood);
+  counter.position.y = 0.55;
+  counter.castShadow = counter.receiveShadow = true;
+  stallCenter.add(counter);
+  const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xffa733, emissiveIntensity: 1.1 }));
+  lantern.position.set(0, 2.5, 0);
+  stallCenter.add(lantern);
+  const lampLight = new THREE.PointLight(0xffb14d, 8, 16, 2);
+  lampLight.position.set(0, 2.4, 0);
+  stallCenter.add(lampLight);
+  g.add(stallCenter);
+  colliders.circles.push({ x: cx, z: cz + 1.5, r: 1.7 });
+
+  // نخل حوالين السوق
+  for (let i = 0; i < 7; i++) {
+    const a = Math.random() * 6.283;
+    const r = 20 + Math.random() * 10;
+    const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+    g.add(makePalm(heightAt, x, z, 0.85 + Math.random() * 0.35));
+    colliders.circles.push({ x, z, r: 0.6 });
+  }
+
+  return { group: g, center: new THREE.Vector3(cx, CY, cz), standPos: new THREE.Vector3(cx, CY, cz + 3.4) };
+}
+
+/* ============================================================
+   الميناء والفلوكة — رصيف خشب ومركب شراعي وشباك
+   ============================================================ */
+export function makeHarbor(scene, colliders, heightAt, center) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const cx = center.x, cz = center.z;
+  const HY = heightAt(cx, cz);
+
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6f5133, roughness: 0.92 });
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xf3e7cd, roughness: 0.95, side: THREE.DoubleSide });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9c8a63, roughness: 1 });
+
+  // رصيف
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.28, 22), woodMat);
+  deck.position.set(cx, HY + 0.55, cz - 6);
+  deck.castShadow = deck.receiveShadow = true;
+  g.add(deck);
+  for (let i = 0; i < 7; i++) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 3.4, 6), woodMat);
+    post.position.set(cx - 1.7, HY - 0.9, cz + 3 - i * 3.2);
+    g.add(post);
+    const post2 = post.clone();
+    post2.position.x = cx + 1.7;
+    g.add(post2);
+  }
+  colliders.boxes.push({ x1: cx - 2.1, x2: cx + 2.1, z1: cz - 17, z2: cz + 5 });
+
+  // فلوكة
+  const boat = new THREE.Group();
+  boat.position.set(cx + 8.5, HY - 0.5, cz - 12);
+  boat.rotation.y = 0.15;
+  const hull = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.75, 9, 10, 1, false, 0, Math.PI), woodMat);
+  hull.rotation.z = Math.PI / 2;
+  hull.rotation.y = Math.PI / 2;
+  hull.scale.set(1, 1, 0.62);
+  hull.castShadow = true;
+  boat.add(hull);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 9, 6), woodMat);
+  mast.position.set(0, 4.6, 0.2);
+  mast.castShadow = true;
+  boat.add(mast);
+  const sailShape = new THREE.Shape();
+  sailShape.moveTo(0, 0);
+  sailShape.lineTo(6.2, 0.4);
+  sailShape.lineTo(0.2, 8.4);
+  sailShape.lineTo(0, 0);
+  const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), sailMat);
+  sail.position.set(0.1, 0.6, 0);
+  sail.castShadow = true;
+  boat.add(sail);
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 6.4, 6), woodMat);
+  boom.rotation.z = Math.PI / 2;
+  boom.position.set(3.1, 0.8, 0);
+  boat.add(boom);
+  g.add(boat);
+  colliders.circles.push({ x: cx + 8.5, z: cz - 12, r: 4.5 });
+
+  // صناديق وشباك وبراميل على الرصيف
+  for (let i = 0; i < 4; i++) {
+    const crate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1, 1.1), woodMat);
+    crate.position.set(cx - 1 + (i % 2) * 1.4, HY + 1.2, cz + 2 - i * 2.4);
+    crate.rotation.y = i * 0.4;
+    crate.castShadow = true;
+    g.add(crate);
+  }
+  for (let i = 0; i < 2; i++) {
+    const net = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2, 6, 4),
+      new THREE.MeshStandardMaterial({ color: 0xd8cfae, roughness: 1, transparent: true, opacity: 0.85, side: THREE.DoubleSide, wireframe: true }));
+    net.position.set(cx + 1.6, HY + 1.6, cz - 2 - i * 4);
+    net.rotation.y = Math.PI / 2 + 0.2;
+    g.add(net);
+  }
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.3, 10), woodMat);
+  barrel.position.set(cx + 1.5, HY + 1.15, cz + 3.5);
+  barrel.castShadow = true;
+  g.add(barrel);
+
+  // كوخ صغير عند بداية الرصيف
+  const hut = new THREE.Group();
+  hut.position.set(cx - 5, HY, cz + 5);
+  const hutBody = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.6),
+    new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 1 }));
+  hutBody.position.y = 1.4;
+  hutBody.castShadow = hutBody.receiveShadow = true;
+  hut.add(hutBody);
+  const hutRoof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 1.6, 4),
+    new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.95 }));
+  hutRoof.position.y = 3.6;
+  hutRoof.rotation.y = Math.PI / 4;
+  hutRoof.castShadow = true;
+  hut.add(hutRoof);
+  g.add(hut);
+  colliders.circles.push({ x: cx - 5, z: cz + 5, r: 2.6 });
+
+  // نخل على الشط
+  for (let i = 0; i < 6; i++) {
+    const x = cx - 14 + i * 5.5;
+    const z = cz + 9 + Math.sin(i) * 3;
+    g.add(makePalm(heightAt, x, z, 0.9 + Math.random() * 0.4));
+    colliders.circles.push({ x, z, r: 0.6 });
+  }
+
+  return { group: g, center: new THREE.Vector3(cx, HY, cz), boatPos: new THREE.Vector3(cx + 8.5, HY, cz - 12) };
+}
+
+/* ============================================================
+   المعبد القديم — أعمدة وجدار خرطوش وباب مقفول
+   ============================================================ */
+export function makeTemple(scene, colliders, heightAt, center) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const cx = center.x, cz = center.z;
+  const TY = heightAt(cx, cz);
+
+  const sand = new THREE.Mesh(new THREE.CircleGeometry(38, 40),
+    new THREE.MeshStandardMaterial({ map: sandTex(10, 10), color: 0xe3cfa4, roughness: 1 }));
+  sand.rotation.x = -Math.PI / 2;
+  sand.position.set(cx, TY + 0.05, cz);
+  sand.receiveShadow = true;
+  g.add(sand);
+
+  const stone = new THREE.MeshStandardMaterial({ color: 0xcdb489, roughness: 0.95 });
+  const carved = new THREE.MeshStandardMaterial({ map: hieroTex(), roughness: 0.95 });
+
+  // منصة
+  const base = new THREE.Mesh(new THREE.BoxGeometry(24, 1.1, 20), stone);
+  base.position.set(cx, TY + 0.55, cz);
+  base.receiveShadow = base.castShadow = true;
+  g.add(base);
+
+  // صف أعمدة
+  for (let i = 0; i < 6; i++) {
+    const x = cx - 9 + (i % 3) * 9;
+    const z = cz + (i < 3 ? 5 : -5);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 9, 12), carved);
+    col.position.set(x, TY + 5.6, z);
+    col.castShadow = col.receiveShadow = true;
+    g.add(col);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 2.6), stone);
+    cap.position.set(x, TY + 10.2, z);
+    cap.castShadow = true;
+    g.add(cap);
+    colliders.circles.push({ x, z, r: 1.3 });
+  }
+  // عتبات فوق الأعمدة
+  [5, -5].forEach((dz) => {
+    const arch = new THREE.Mesh(new THREE.BoxGeometry(21, 1.2, 2.4), stone);
+    arch.position.set(cx, TY + 11.1, cz + dz);
+    arch.castShadow = true;
+    g.add(arch);
+  });
+
+  // جدار الخرطوش + الباب المقفول
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(20, 10, 1.4), carved);
+  wall.position.set(cx, TY + 5.6, cz - 9);
+  wall.castShadow = wall.receiveShadow = true;
+  g.add(wall);
+  colliders.boxes.push({ x1: cx - 10, x2: cx + 10, z1: cz - 9.7, z2: cz - 8.3 });
+
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0x3c2a1a, roughness: 0.85, metalness: 0.25 });
+  const door = new THREE.Mesh(new THREE.BoxGeometry(4.2, 6.4, 0.5), doorMat);
+  door.position.set(cx, TY + 3.3, cz - 8.1);
+  g.add(door);
+  const seal = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.18, 8, 20),
+    new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.3, emissive: 0x6b4a00, emissiveIntensity: 0.5 }));
+  seal.position.set(cx, TY + 4.6, cz - 7.8);
+  g.add(seal);
+
+  // مسلّتان عند المدخل
+  [-11, 11].forEach((dx) => {
+    const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.25, 11, 4), stone);
+    ob.position.set(cx + dx, TY + 5.6, cz + 10);
+    ob.rotation.y = Math.PI / 4;
+    ob.castShadow = true;
+    g.add(ob);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.6, 4),
+      new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.35 }));
+    tip.position.set(cx + dx, TY + 11.9, cz + 10);
+    tip.rotation.y = Math.PI / 4;
+    g.add(tip);
+    colliders.circles.push({ x: cx + dx, z: cz + 10, r: 1.4 });
+  });
+
+  return { group: g, center: new THREE.Vector3(cx, TY, cz), doorPos: new THREE.Vector3(cx, TY, cz - 6.5) };
+}
+
+/* ============================================================
+   الواحة والصحرا — رمل ونخل وبِركة
+   ============================================================ */
+export function makeOasis(scene, colliders, heightAt, center) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const cx = center.x, cz = center.z;
+  const OY = heightAt(cx, cz);
+
+  const sand = new THREE.Mesh(new THREE.CircleGeometry(44, 44),
+    new THREE.MeshStandardMaterial({ map: sandTex(14, 14), color: 0xe6d3a6, roughness: 1 }));
+  sand.rotation.x = -Math.PI / 2;
+  sand.position.set(cx, OY + 0.04, cz);
+  sand.receiveShadow = true;
+  g.add(sand);
+
+  // بركة الواحة
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(9, 32),
+    new THREE.MeshStandardMaterial({ color: 0x1f6f8f, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.9 }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(cx + 4, OY + 0.3, cz - 3);
+  g.add(pool);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(9, 0.7, 8, 30),
+    new THREE.MeshStandardMaterial({ color: 0x9c8a63, roughness: 1 }));
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.set(cx + 4, OY + 0.28, cz - 3);
+  g.add(rim);
+  colliders.circles.push({ x: cx + 4, z: cz - 3, r: 9.5 });
+
+  // نخل حوالين البركة
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + 0.4;
+    const r = 13 + Math.random() * 6;
+    const x = cx + 4 + Math.cos(a) * r, z = cz - 3 + Math.sin(a) * r;
+    g.add(makePalm(heightAt, x, z, 0.95 + Math.random() * 0.45));
+    colliders.circles.push({ x, z, r: 0.6 });
+  }
+
+  // كثبان رملية
+  for (let i = 0; i < 7; i++) {
+    const a = Math.random() * 6.283;
+    const r = 22 + Math.random() * 16;
+    const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+    const dune = new THREE.Mesh(new THREE.SphereGeometry(4 + Math.random() * 4, 10, 6),
+      new THREE.MeshStandardMaterial({ color: 0xdfc79a, roughness: 1 }));
+    dune.scale.set(1.6, 0.32, 1.3);
+    dune.position.set(x, heightAt(x, z) + 0.2, z);
+    dune.receiveShadow = true;
+    g.add(dune);
+  }
+
+  return { group: g, center: new THREE.Vector3(cx, OY, cz), poolPos: new THREE.Vector3(cx + 4, OY, cz - 3) };
+}
+
+/* ============================================================
+   ليل ونهار — الشمس والسماء والفوج بيتغيروا مع الوقت
+   ============================================================ */
+export function makeDayNight(scene, sun, hemi) {
+  const dayColor = new THREE.Color(0xfff2d4);
+  const duskColor = new THREE.Color(0xff9d5c);
+  const nightColor = new THREE.Color(0x8fa6d8);
+  const fogDay = new THREE.Color(0xd2e4fb);
+  const fogNight = new THREE.Color(0x1a2540);
+  const sky = scene.userData.skyMat || null;
+  const state = { t: 0.32, speed: 1 / 420 }; // يوم كامل ≈ 7 دقايق
+  return {
+    state,
+    update(dt, paused) {
+      if (!paused) state.t = (state.t + dt * state.speed) % 1;
+      const a = state.t;
+      const day = Math.max(0, Math.sin(a * Math.PI * 2 - Math.PI / 2) * -1);
+      const sunAngle = a * Math.PI * 2;
+      const height = Math.sin(sunAngle);
+      sun.position.set(Math.cos(sunAngle) * 120, Math.max(-20, height * 130), 60);
+      sun.intensity = 0.5 + Math.max(0, height) * 2.2;
+      const dusk = Math.max(0, 1 - Math.abs(height) * 4);
+      sun.color.copy(dayColor).lerp(duskColor, dusk);
+      hemi.intensity = 0.34 + Math.max(0, height) * 0.7;
+      hemi.color.setHex(height > 0 ? 0xbcd8ff : 0x24324f);
+      if (scene.fog) {
+        scene.fog.color.copy(fogNight).lerp(fogDay, Math.max(0, height));
+        scene.fog.near = 40 + Math.max(0, height) * 20;
+      }
+      if (sky && sky.uniforms && sky.uniforms.topColor) {
+        sky.uniforms.topColor.value.copy(new THREE.Color(0x0a1230)).lerp(new THREE.Color(0x2f6fd0), Math.max(0, height));
+      }
+      return { day: Math.max(0, height), night: 1 - Math.max(0, height) };
+    }
+  };
+}

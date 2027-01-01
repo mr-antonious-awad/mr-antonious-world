@@ -992,8 +992,8 @@ function dressEgyptian(model, kind, tint, gltf) {
   const headY = y0 + H * 0.885;
   if (isWoman) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x223a4a;
-    const hood = mesh(new THREE.SphereGeometry(H * 0.082, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.78), tarhaCol);
-    hood.position.set(0, headY + H * 0.008, H * 0.012);
+    const hood = mesh(new THREE.SphereGeometry(H * 0.079, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.60), tarhaCol);
+    hood.position.set(0, headY + H * 0.016, 0);
     hood.scale.set(1.06, 1.05, 1.08);
     model.add(hood);
     const drape = mesh(new THREE.CylinderGeometry(H * 0.062, H * 0.125, H * 0.26, 16, 1, true), tarhaCol);

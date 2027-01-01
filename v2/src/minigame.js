@@ -43,10 +43,13 @@ export class WordArena {
     this.root.classList.remove('hidden');
     this.elBest.textContent = 'أفضل نتيجة: ' + this.best();
     this.elMsg.classList.add('hidden');
-    this.resize();
-    this.nextTarget();
     this.running = true;
-    this.loop(this.last);
+    this.nextTarget();
+    requestAnimationFrame(() => {
+      this.resize();
+      this.last = performance.now();
+      this.loop(this.last);
+    });
   }
 
   stop(silent) {
@@ -60,6 +63,7 @@ export class WordArena {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
     this.canvas.width = Math.round(r.width * (window.devicePixelRatio || 1));
     this.canvas.height = Math.round(r.height * (window.devicePixelRatio || 1));
     this.ctx.setTransform(window.devicePixelRatio || 1, 0, 0, window.devicePixelRatio || 1, 0, 0);
@@ -126,6 +130,7 @@ export class WordArena {
 
   loop(now) {
     if (!this.running) return;
+    if (!this.W || !this.H) this.resize();
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.timeLeft -= dt;

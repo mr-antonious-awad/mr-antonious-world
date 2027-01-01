@@ -709,7 +709,7 @@ function makeChest(scene, colliders) {
   colliders.circles.push({ x: pos.x, z: pos.z, r: 1.9 });
 
   return {
-    group: g, pos, ring, body: bodyG, opened: false, progress: 0,
+    group: g, pos, ring, opened: false, progress: 0,
     open() {
       if (this.opened) return;
       this.opened = true;

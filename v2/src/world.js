@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { makeVillage, makeLake, makeGems, makeHiddenChests, makeRace, makeLeverPuzzle } from './content.js';
 
 /* ============================================================
    عالم «قلعة القواعد» — كل حاجة مولّدة بالكود (مفيش أصول خارجية)
    ============================================================ */
 
 export const CASTLE = { x: 0, z: -45, half: 23, wallH: 11, gateHalf: 4.5 };
-const WORLD_R = 132;
+const WORLD_R = 188;
 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function smoothstep(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
@@ -25,8 +26,16 @@ export function terrainHeight(x, z) {
     0.45 * Math.cos(x * 0.21 + z * 0.17);
   const corridor = smoothstep(9, 26, Math.abs(x));
   const plateau = smoothstep(34, 54, Math.hypot(x, z - CASTLE.z));
-  const rim = 1 + smoothstep(95, 140, Math.hypot(x, z)) * 1.4;
-  return base * Math.min(corridor, plateau) * rim;
+  const village = smoothstep(26, 44, Math.hypot(x - 62, z - 26));
+  const rim = 1 + smoothstep(120, 180, Math.hypot(x, z)) * 1.3;
+  let h = base * Math.min(corridor, plateau, village) * rim;
+  // جبل
+  const dh = Math.hypot(x + 84, z + 86);
+  h += smoothstep(52, 8, dh) * 17;
+  // بحيرة
+  const dl = Math.hypot(x - 84, z + 78);
+  h -= smoothstep(46, 18, dl) * 6.5;
+  return h;
 }
 
 /* ---------------- PBR textures (Poly Haven, CC0) ---------------- */
@@ -882,6 +891,12 @@ export function buildWorld(scene, quality) {
   scene.add(sun.target);
 
   const castle = makeCastle(scene, colliders, quality);
+  const village = makeVillage(scene, colliders, terrainHeight);
+  const lake = makeLake(scene, colliders, terrainHeight);
+  const gems = makeGems(scene, terrainHeight, rnd);
+  const chests = makeHiddenChests(scene, colliders, terrainHeight);
+  const race = makeRace(scene, terrainHeight);
+  const levers = makeLeverPuzzle(scene, colliders, terrainHeight);
   const sage = makeSage(scene);
   const chest = makeChest(scene, colliders);
   const portal = makePortal(scene, colliders);
@@ -890,6 +905,7 @@ export function buildWorld(scene, quality) {
   const sunOffset = new THREE.Vector3(60, 95, 45);
   return {
     colliders, sky, sun, hemi, castle, sage, chest, portal, rune,
+    village, lake, gems, chests, race, levers,
     heightAt: terrainHeight,
     followShadow(p) {
       sun.position.copy(p).add(sunOffset);
@@ -902,6 +918,11 @@ export function buildWorld(scene, quality) {
       chest.update(dt, t);
       portal.update(dt, t);
       rune.update(dt, t);
+      gems.update(dt, t);
+      chests.update(dt, t);
+      race.update(dt, t);
+      levers.update(dt);
+      if (lake.water) lake.water.material.opacity = 0.88 + Math.sin(t * 0.8) * 0.05;
       clouds.rotation.y += dt * 0.004;
     }
   };

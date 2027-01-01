@@ -310,3 +310,19 @@ h1{margin:6px 0 2px;font-size:clamp(26px,7vw,40px);letter-spacing:.5px;
 #hud::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;
   background:radial-gradient(120% 100% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%);
   mix-blend-mode:multiply}
+
+/* ===== السفر السريع + الدكان ===== */
+.island.ready{cursor:pointer;transition:transform .12s}
+.island.ready:active{transform:scale(.96)}
+.island.ready .state{color:#ffe6a3}
+.shop-top{text-align:center;font-size:15px;margin:2px 0 10px;color:#ffe6a3}
+.shop-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.shop-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.shop-item .si{font-size:22px;line-height:1}
+.shop-item .st{flex:1;text-align:right}
+.shop-item .st b{display:block;font-size:14px}
+.shop-item .st span{font-size:12px;opacity:.8}
+.shop-item button{border:0;border-radius:12px;padding:8px 12px;font-family:inherit;font-size:13px;
+  font-weight:700;background:linear-gradient(180deg,#ffd76e,#d4a017);color:#3a2600}
+.shop-item button:disabled{background:rgba(255,255,255,.15);color:rgba(255,255,255,.5)}

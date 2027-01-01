@@ -318,7 +318,6 @@ function initInteractables() {
     const data = VILLAGERS.find((x) => x.id === v.id);
     interactables.push({ id: 'npc_' + v.id, pos: v.pos, r: 3.6, label: 'كلّم ' + data.name, action: () => talkTo(v), enabled: () => true });
   });
-  );
 }
 
 let active = null;

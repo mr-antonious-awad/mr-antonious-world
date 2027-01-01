@@ -52,22 +52,61 @@
     </div>
     <div class="xpbar"><i id="xpFill"></i></div>
     <div id="objective" class="objective"><span class="dot"></span><span id="objectiveText">كلّم الحكيم عند بوابة القلعة</span></div>
+    <button id="btnMenu" class="icon-btn" aria-label="الخريطة">☰</button>
     <button id="btnPause" class="icon-btn" aria-label="إعدادات">⚙</button>
   </div>
 
   <div id="joyZone" class="zone-left">
     <div id="joystick" class="joystick"><div id="stick" class="stick"></div></div>
   </div>
+  <div class="dpad">
+    <button class="dp up" data-dir="f" aria-label="قدام">▲</button>
+    <button class="dp left" data-dir="l" aria-label="شمال">◀</button>
+    <button class="dp down" data-dir="b" aria-label="ورا">▼</button>
+    <button class="dp right" data-dir="r" aria-label="يمين">▶</button>
+  </div>
   <div id="camZone" class="zone-right"></div>
 
   <div class="btns">
     <button id="btnInteract" class="rbtn interact hidden" aria-label="تفاعل"><span>تفاعل</span></button>
     <button id="btnJump" class="rbtn jump" aria-label="نط">⤒</button>
-    <button id="btnRun" class="rbtn run" aria-label="جري">🏃</button>
+    <button id="btnRun" class="rbtn run" aria-label="جري">جري</button>
   </div>
 
   <div id="prompt" class="prompt hidden"><span id="promptText">تفاعل</span></div>
   <div id="toast" class="toast"></div>
+</div>
+
+<!-- ===== World map / inventory / achievements ===== -->
+<div id="menu" class="screen-menu hidden">
+  <div class="menu-card">
+    <div class="menu-tabs">
+      <button data-tab="map" class="on">الخريطة</button>
+      <button data-tab="inv">الحقيبة</button>
+      <button data-tab="ach">الإنجازات</button>
+    </div>
+    <div id="tabMap" class="tab-panel">
+      <div class="islands">
+        <div class="island open" data-zone="castle"><div class="isl-icon">🏰</div><b>قلعة القواعد</b><span class="state">مفتوحة</span></div>
+        <div class="island"><div class="isl-icon">🌳</div><b>غابة الكلمات</b><span class="state">🔒 قريباً</span></div>
+        <div class="island"><div class="isl-icon">🏺</div><b>مصر الغامضة</b><span class="state">🔒 قريباً</span></div>
+        <div class="island"><div class="isl-icon">🏴‍☠️</div><b>جزيرة الكنز</b><span class="state">🔒 قريباً</span></div>
+        <div class="island"><div class="isl-icon">🚀</div><b>أكاديمية الفضاء</b><span class="state">🔒 قريباً</span></div>
+        <div class="island"><div class="isl-icon">❄️</div><b>المملكة المفقودة</b><span class="state">🔒 قريباً</span></div>
+      </div>
+      <p class="small center">المنطقة الأولى شغالة دلوقتي — باقي المناطق هتتفتح واحدة واحدة.</p>
+      <button id="btnCloseMenu" class="btn primary">رجوع للعب</button>
+    </div>
+    <div id="tabInv" class="tab-panel hidden">
+      <div class="slots" id="invSlots"></div>
+      <p class="small center">العناصر بتتفتح لما تخلص مهام المنطقة.</p>
+      <button class="btn primary close2">رجوع للعب</button>
+    </div>
+    <div id="tabAch" class="tab-panel hidden">
+      <div class="badges" id="achList"></div>
+      <button class="btn primary close2">رجوع للعب</button>
+    </div>
+  </div>
 </div>
 
 <!-- ===== Dialogue ===== -->
@@ -130,7 +169,7 @@
   <button id="btnHelpClose" class="btn primary">تمام</button>
 </div>
 
-<div id="rotateHint" class="rotate-hint hidden">لفّ الموبايل بالعرض للحصول على أفضل تجربة 🎮</div>
+<div id="rotateHint" class="rotate-hint hidden">🔄 لفّ الموبايل بالعرض لتجربة أحسن — تقدر تكمل بالطول عادي</div>
 
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js" } }

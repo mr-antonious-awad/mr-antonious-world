@@ -741,17 +741,46 @@ document.querySelectorAll('.menu-tabs button').forEach((b) => b.addEventListener
 /* ---------------- السفر السريع من الخريطة ---------------- */
 const TRAVEL = {
   castle: { x: 0, z: 28, name: 'قلعة القواعد' },
-  bazaar: { x: 0, z: 84, name: 'البازار المصري' },
-  harbor: { x: 84, z: -46, name: 'ميناء النيل' },
-  temple: { x: 130, z: 52, name: 'المعبد القديم' },
-  oasis: { x: -140, z: 52, name: 'واحة النخيل' }
+  bazaar: { x: 0, z: 70, name: 'البازار المصري' },
+  harbor: { x: 74, z: -22, name: 'ميناء النيل' },
+  temple: { x: 112, z: 42, name: 'المعبد القديم' },
+  oasis: { x: -122, z: 42, name: 'واحة النخيل' }
 };
+function safeSpot(x, z) {
+  let px = x, pz = z;
+  const col = world.colliders || {};
+  for (let i = 0; i < 14; i++) {
+    let moved = false;
+    (col.boxes || []).forEach((b) => {
+      if (px > b.x1 - 0.6 && px < b.x2 + 0.6 && pz > b.z1 - 0.6 && pz < b.z2 + 0.6) {
+        const dl = px - b.x1, dr = b.x2 - px, dt = pz - b.z1, db = b.z2 - pz;
+        const mn = Math.min(dl, dr, dt, db);
+        if (mn === dl) px = b.x1 - 1.6; else if (mn === dr) px = b.x2 + 1.6;
+        else if (mn === dt) pz = b.z1 - 1.6; else pz = b.z2 + 1.6;
+        moved = true;
+      }
+    });
+    (col.circles || []).forEach((c) => {
+      const d = Math.hypot(px - c.x, pz - c.z);
+      if (d < c.r + 1.2) {
+        const a = (d < 0.001) ? 0.7 : Math.atan2(pz - c.z, px - c.x);
+        px = c.x + Math.cos(a) * (c.r + 1.8);
+        pz = c.z + Math.sin(a) * (c.r + 1.8);
+        moved = true;
+      }
+    });
+    if (!moved) break;
+  }
+  return { x: px, z: pz };
+}
+
 function fastTravel(zone) {
   const t = TRAVEL[zone];
   if (!t) return;
   if (mountedHorse) mountedHorse = null;
-  player.pos.x = t.x; player.pos.z = t.z;
-  player.pos.y = terrainHeight(t.x, t.z);
+  const sp = safeSpot(t.x, t.z);
+  player.pos.x = sp.x; player.pos.z = sp.z;
+  player.pos.y = terrainHeight(sp.x, sp.z);
   if (player.vel && player.vel.set) player.vel.set(0, 0, 0);
   syncSpeed();
   closeMenu();

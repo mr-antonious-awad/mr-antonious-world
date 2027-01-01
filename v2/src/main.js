@@ -863,20 +863,16 @@ setTimeout(checkOrientation, 400);
 
 /* ---------------- boot ---------------- */
 function loadNPC() {
-  new GLTFLoader().load('./assets/soldier.glb', (gltf) => {
+  new GLTFLoader().load('./assets/farmer.glb', (gltf) => {
     const m = gltf.scene;
+    dressEgyptian(m, 'elder', 0xf2ede2, gltf);
     const box = new THREE.Box3().setFromObject(m);
     const h = box.max.y - box.min.y || 1;
     m.scale.setScalar(2.0 / h);
     box.setFromObject(m);
     m.position.y = -box.min.y;
     m.rotation.y = Math.PI * 0.92;
-    m.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = true; o.receiveShadow = true;
-        if (o.material) { o.material = o.material.clone(); o.material.color = new THREE.Color(0x9a7b4a); }
-      }
-    });
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     world.sage.group.add(m);
     if (world.sage.body) world.sage.body.visible = false;
     const mixer = new THREE.AnimationMixer(m);
@@ -888,32 +884,32 @@ function loadNPC() {
 
 /* ---------------- ناس في العالم (مش أسئلة) ---------------- */
 const VILLAGERS = [
-  { id: 'merchant', name: 'عم سالم التاجر', x: 9, z: 13, tint: 0x9a8f6a, lines: [
+  { id: 'merchant', kind: 'man', name: 'عم سالم التاجر', x: 9, z: 13, tint: 0x9a8f6a, lines: [
     'أهلاً يا بطل! أنا سالم، ببيع وأشتري، والدنيا عندي حساب.',
     'زي ما بيقولوا: «الصبر مفتاح الفرج» — باب القلعة ده مقفول برون، مش بالعافية.',
     'روح للحكيم اللي واقف عند البوابة، هو اللي فاهم سر الرون.'
   ] },
-  { id: 'farmer', name: 'أم فاطمة', x: -11, z: 19, tint: 0x8a6a5a, lines: [
+  { id: 'farmer', kind: 'woman', name: 'أم فاطمة', x: -11, z: 19, tint: 0x8a6a5a, lines: [
     'أنا فاطمة، بشتغل في الأرض من قبل ما الشمس تطلع.',
     '«اللي يزرع الخير يحصد السعادة» — لو لقيت حجر لامع في الحقل هاتهولي.',
     'الجواهر اللي في غابة السنط بتحل مشاكل كتير، صدقني.'
   ] },
-  { id: 'smith', name: 'كريم الحداد', x: 68, z: 44, tint: 0x6a5a4a, lines: [
+  { id: 'smith', kind: 'man', name: 'كريم الحداد', x: 68, z: 44, tint: 0x6a5a4a, lines: [
     'أنا كريم، بحدّد الحديد من وأنا صغير.',
     '«الحديد ما يلينش غير بالنار» — وسيفك ده محتاج شغل.',
     'جيبلي ٣ جواهر من الغابة وأنا أعملك حاجة تفرحك.'
   ] },
-  { id: 'guard', name: 'الحارس طارق', x: -8, z: -6, tint: 0x5a6a5a, lines: [
+  { id: 'guard', kind: 'man', name: 'الحارس طارق', x: -8, z: -6, tint: 0x5a6a5a, lines: [
     'ممنوع حد يدخل القلعة غير اللي يحل الرون.',
     '«اللي بيخاف من العفريت يطلعله» — متخافش، بس خد بالك.',
     'أنا واقف هنا من الصبح، شفت حصان بيجري ورا الطيور!'
   ] },
-  { id: 'girl', name: 'مريم', x: 56, z: 30, tint: 0x8a5a6a, lines: [
+  { id: 'girl', kind: 'girl', name: 'مريم', x: 56, z: 30, tint: 0x8a5a6a, lines: [
     'بتعرف تلعب «ساحة الكلمات»؟ أنا جبت ٩٠ نقطة!',
     '«اللي يلعب كتير ينسى نفسه» — بس اللعبة دي بتعلّم برضه.',
     'الكشك اللي هناك ده أحلى حاجة في القرية.'
   ] },
-  { id: 'kid', name: 'يوسف', x: 6, z: 25, tint: 0x6a7a8a, lines: [
+  { id: 'kid', kind: 'kid', name: 'يوسف', x: 6, z: 25, tint: 0x6a7a8a, lines: [
     'شفت الحصان اللي عند البوابة؟ بيجري أسرع مني بكتير!',
     '«العلم في الصغر كالنقش على الحجر» — قالها لي الحكيم.',
     'أنا نفسي أبقى حارس قلعة لما أكبر… بس الأول لازم أعرف القواعد 😅'
@@ -921,6 +917,46 @@ const VILLAGERS = [
 ];
 const villagerNodes = [];
 const talkedTo = new Set();
+
+/* ---------------- شخصيات مصرية (فلاح/ست بطرح/شيخ بعمة/عيال) ---------------- */
+const SKIN_TONES = [0xc68642, 0xa9662f, 0xd29a63, 0x8d5524];
+function dressEgyptian(model, kind, tint, gltf) {
+  const cloth = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, side: THREE.DoubleSide });
+  const head = model.getObjectByName('Head');
+  const hips = model.getObjectByName('Hips');
+  const skin = SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)];
+  // لون البشرة
+  model.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    o.material = o.material.clone();
+    if (/skin/i.test(o.material.name || '')) o.material.color = new THREE.Color(skin);
+    else if (/pants/i.test(o.material.name || '') || /beige|brown/i.test(o.material.name || '')) o.material.color = new THREE.Color(tint);
+  });
+  const add = (parent, mesh, y, z) => { if (!parent) return; mesh.position.set(0, y || 0, z || 0); mesh.castShadow = true; parent.add(mesh); };
+  if (kind === 'woman' || kind === 'girl') {
+    // جلابية طويلة
+    const dress = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.52, 1.05, 12, 1, true), cloth(tint));
+    add(hips, dress, -0.52, 0);
+    // طرحة على الراس
+    const tarha = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.72), cloth(kind === 'girl' ? 0xd9b4c0 : 0x2f4858));
+    add(head, tarha, 0.02, -0.01);
+    const drape = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.30, 0.52, 12, 1, true), cloth(kind === 'girl' ? 0xd9b4c0 : 0x2f4858));
+    add(head, drape, -0.26, -0.02);
+  } else if (kind === 'elder') {
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.55, 1.1, 12, 1, true), cloth(0xf2ede2));
+    add(hips, robe, -0.55, 0);
+    const turban = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.075, 8, 16), cloth(0xe8e2d2));
+    turban.rotation.x = Math.PI / 2;
+    add(head, turban, 0.13, 0);
+    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 8), cloth(0xf5f5f5));
+    add(head, beard, -0.14, 0.12);
+  } else {
+    // رجل بجلابية
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.5, 1.0, 12, 1, true), cloth(tint));
+    add(hips, robe, -0.5, 0);
+  }
+  return model;
+}
 
 function loadVillagers() {
   VILLAGERS.forEach((v) => {
@@ -931,19 +967,20 @@ function loadVillagers() {
     group.rotation.y = Math.atan2(0 - v.x, 24 - v.z);
     scene.add(group);
     node.group = group;
-    new GLTFLoader().load('./assets/soldier.glb', (gltf) => {
+    new GLTFLoader().load('./assets/farmer.glb', (gltf) => {
       const m = gltf.scene;
+      const kind = v.kind || 'man';
+      dressEgyptian(m, kind, v.tint, gltf);
       const box = new THREE.Box3().setFromObject(m);
       const h = box.max.y - box.min.y || 1;
-      m.scale.setScalar(1.85 / h);
+      const targetH = kind === 'kid' ? 1.12 : kind === 'girl' ? 1.3 : 1.85;
+      m.scale.setScalar(targetH / h);
       box.setFromObject(m);
       m.position.y = -box.min.y;
-      m.traverse((o) => {
-        if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { o.material = o.material.clone(); o.material.color = new THREE.Color(v.tint); } }
-      });
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       group.add(m);
       const mixer = new THREE.AnimationMixer(m);
-      const idle = gltf.animations.find((c) => c.name === 'Idle');
+      const idle = gltf.animations.find((c) => /idle/i.test(c.name));
       if (idle) mixer.clipAction(idle).play();
       node.mixer = mixer;
     }, undefined, () => {});

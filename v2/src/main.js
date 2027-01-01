@@ -659,7 +659,7 @@ function frame(now) {
     interact: () => doInteract(),
     getActive: () => (active ? { label: active.label, id: active.id } : null),
     getMounted: () => (mountedHorse ? true : false),
-    teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); },
+    teleport: (x, z) => { if (world.ensureAreas) world.ensureAreas(x, z, true); player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); },
     setView: (yaw, pitch) => { camYaw = yaw; if (typeof pitch === 'number') camPitch = pitch; },
     areas: () => (world.areas ? Object.keys(world.areas) : []),
     setCam: (d, pitch, yaw) => {

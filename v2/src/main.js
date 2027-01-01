@@ -933,23 +933,20 @@ const talkedTo = new Set();
 /* ---------------- شخصيات مصرية (فلاح/ست بطرح/شيخ بعمة/عيال) ---------------- */
 const SKIN_TONES = [0xc68642, 0xa9662f, 0xd29a63, 0x8d5524];
 function dressEgyptian(model, kind, tint, gltf) {
-  const cloth = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, side: THREE.DoubleSide, metalness: 0.0 });
+  const cloth = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide, flatShading: false });
   const skin = SKIN_TONES[Math.floor(Math.random() * SKIN_TONES.length)];
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
   const H = box.max.y - box.min.y || 1;
   const y0 = box.min.y;
 
-  // ألوان: بشرة + هدوم
+  // ألوان: بشرة + هدوم الموديل الأصلي
   const fixMat = (mt) => {
     const c = mt.clone();
     const n = (c.name || '').toLowerCase();
     if (n.includes('skin')) c.color = new THREE.Color(skin);
     else if (n.includes('eye')) { /* سيبها */ }
-    else {
-      const base = new THREE.Color(tint);
-      c.color = base.offsetHSL(0, 0, (Math.random() - 0.5) * 0.07);
-    }
+    else c.color = new THREE.Color(tint).offsetHSL(0, 0, (Math.random() - 0.5) * 0.06);
     c.roughness = 0.95; c.metalness = 0.0;
     return c;
   };
@@ -960,63 +957,135 @@ function dressEgyptian(model, kind, tint, gltf) {
   });
 
   const mesh = (geo, col) => { const m = new THREE.Mesh(geo, cloth(col)); m.castShadow = true; m.receiveShadow = true; return m; };
-  const lathe = (pts, seg = 20) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+
+  // قشرة قماش: بروفايل (نصف قطر, ارتفاع) + كسرة قماش (folds) + فتحة قدام
+  function clothShell(pts, opts = {}) {
+    const seg = opts.seg || 34, gap = opts.gap || 0;
+    const folds = opts.folds || 0, foldN = opts.foldN || 9, zs = opts.zScale || 1;
+    const verts = [], uvs = [], idx = [];
+    const t0 = gap / 2, t1 = Math.PI * 2 - gap / 2;
+    for (let i = 0; i < pts.length; i++) {
+      const r = pts[i][0], y = pts[i][1];
+      for (let j = 0; j <= seg; j++) {
+        const th = t0 + (t1 - t0) * (j / seg);
+        const f = 1 + folds * Math.sin(th * foldN + y * 2.4) + folds * 0.45 * Math.sin(th * (foldN * 2 + 3) - y * 1.7);
+        verts.push(Math.sin(th) * r * f, y, Math.cos(th) * r * f * zs);
+        uvs.push(j / seg, i / (pts.length - 1));
+      }
+    }
+    for (let i = 0; i < pts.length - 1; i++) {
+      for (let j = 0; j < seg; j++) {
+        const a = i * (seg + 1) + j, b = a + 1, c = a + seg + 1, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
 
   const isWoman = kind === 'woman' || kind === 'girl';
   const isElder = kind === 'elder';
-  const robeCol = isElder ? 0xf0ead9 : (isWoman ? new THREE.Color(tint).offsetHSL(0, 0.05, 0.06).getHex() : new THREE.Color(tint).offsetHSL(0, -0.05, 0.22).getHex());
-  const hemR = H * (isWoman ? 0.185 : 0.175);
-  const waistR = H * 0.112;
-  const chestR = H * 0.128;
-  const topY = y0 + H * (isWoman ? 0.76 : 0.75);
+  const isKid = kind === 'kid';
+  const base = new THREE.Color(tint);
+  const robeCol = isElder ? 0xf1ebdc
+    : isWoman ? base.clone().offsetHSL(0, 0.06, 0.10).getHex()
+    : base.clone().offsetHSL(0, -0.06, 0.30).getHex();
+  const trimCol = new THREE.Color(robeCol).offsetHSL(0, 0, -0.16).getHex();
+
+  // جلابية: بروفايل من الرجل للكتف + كسرة قماش
+  const hemR = H * (isWoman ? 0.200 : isKid ? 0.175 : 0.190);
+  const waistR = H * 0.110;
+  const chestR = H * 0.132;
+  const topY = y0 + H * (isWoman ? 0.78 : isKid ? 0.68 : 0.76);
   const robePts = [
-    [0.0, y0 + H * 0.02],
-    [hemR * 0.90, y0 + H * 0.03],
-    [hemR, y0 + H * 0.09],
-    [hemR * 0.88, y0 + H * 0.24],
-    [waistR * 1.02, y0 + H * 0.36],
-    [waistR, y0 + H * 0.44],
-    [waistR * 1.06, y0 + H * 0.56],
-    [chestR, y0 + H * 0.64],
-    [chestR * 0.72, y0 + H * 0.72],
-    [H * 0.062, topY]
+    [hemR * 0.88, y0 + H * 0.022],
+    [hemR, y0 + H * 0.055],
+    [hemR * 0.97, y0 + H * 0.14],
+    [hemR * 0.86, y0 + H * 0.27],
+    [waistR * 1.04, y0 + H * 0.38],
+    [waistR, y0 + H * 0.47],
+    [waistR * 1.08, y0 + H * 0.58],
+    [chestR, y0 + H * 0.66],
+    [chestR * 0.74, y0 + H * 0.73],
+    [H * 0.058, topY]
   ];
-  const robe = mesh(lathe(robePts), robeCol);
-  robe.scale.z = 0.82;
+  const robe = mesh(clothShell(robePts, { folds: 0.045, foldN: 11, zScale: 0.80, seg: 40 }), robeCol);
   model.add(robe);
-  // شريط وسط (حزام)
-  const belt = mesh(new THREE.CylinderGeometry(waistR * 1.12, waistR * 1.12, H * 0.035, 18, 1, true), isWoman ? 0x7a2f3a : 0x6b5540);
-  belt.position.y = y0 + H * 0.42; belt.scale.z = 0.84;
+
+  // كمّين (أكمام واسعة)
+  const sleeve = (sx) => {
+    const g = clothShell([[H * 0.052, -H * 0.105], [H * 0.062, -H * 0.05], [H * 0.078, H * 0.02], [H * 0.082, H * 0.075]],
+      { folds: 0.06, foldN: 8, seg: 16, zScale: 0.95 });
+    const m = mesh(g, robeCol);
+    m.position.set(sx * chestR * 0.92, y0 + H * 0.655, 0);
+    m.rotation.z = sx * 0.30;
+    return m;
+  };
+  model.add(sleeve(1)); model.add(sleeve(-1));
+
+  // فتحة الرقبة + زرار
+  const collar = mesh(new THREE.TorusGeometry(H * 0.058, H * 0.011, 8, 22), trimCol);
+  collar.rotation.x = Math.PI / 2; collar.position.y = topY - H * 0.004;
+  model.add(collar);
+  const placket = mesh(new THREE.BoxGeometry(H * 0.020, H * 0.115, H * 0.010), trimCol);
+  placket.position.set(0, topY - H * 0.062, chestR * 0.90);
+  model.add(placket);
+
+  // حزام
+  const belt = mesh(new THREE.TorusGeometry(waistR * 1.10, H * 0.011, 8, 24), isWoman ? 0x7a2f3a : 0x6b5540);
+  belt.rotation.x = Math.PI / 2; belt.position.y = y0 + H * 0.435; belt.scale.z = 0.84;
   model.add(belt);
 
   const headY = y0 + H * 0.885;
   if (isWoman) {
-    const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x223a4a;
-    const hood = mesh(new THREE.SphereGeometry(H * 0.079, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.60), tarhaCol);
-    hood.position.set(0, headY + H * 0.016, 0);
-    hood.scale.set(1.06, 1.05, 1.08);
-    model.add(hood);
-    const drape = mesh(new THREE.CylinderGeometry(H * 0.062, H * 0.125, H * 0.26, 16, 1, true), tarhaCol);
-    drape.position.set(0, headY - H * 0.14, H * 0.012);
-    drape.scale.z = 0.92;
+    const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x2a4356;
+    const crown = mesh(new THREE.SphereGeometry(H * 0.079, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), tarhaCol);
+    crown.position.set(0, headY + H * 0.018, 0);
+    crown.scale.set(1.05, 1.04, 1.08);
+    model.add(crown);
+    // طرحة مرمية على الكتفين، مفتوحة من قدام
+    const drapePts = [
+      [H * 0.088, headY + H * 0.012],
+      [H * 0.100, headY - H * 0.03],
+      [H * 0.118, headY - H * 0.09],
+      [H * 0.150, headY - H * 0.15],
+      [H * 0.182, headY - H * 0.22],
+      [H * 0.196, headY - H * 0.29]
+    ];
+    const drape = mesh(clothShell(drapePts, { folds: 0.05, foldN: 10, seg: 30, gap: 0.95, zScale: 0.90 }), tarhaCol);
     model.add(drape);
   } else if (isElder) {
-    const turban = mesh(new THREE.TorusGeometry(H * 0.082, H * 0.030, 10, 20), 0xece6d6);
-    turban.rotation.x = Math.PI / 2;
-    turban.position.y = headY + H * 0.045;
-    turban.scale.z = 1.05;
-    model.add(turban);
-    const cap = mesh(new THREE.SphereGeometry(H * 0.086, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
-    cap.position.y = headY + H * 0.028;
-    model.add(cap);
-    const beard = mesh(new THREE.ConeGeometry(H * 0.036, H * 0.10, 10), 0xf3f0e8);
-    beard.rotation.x = Math.PI;
-    beard.position.set(0, headY - H * 0.085, H * 0.055);
+    // عمّة ملفوفة
+    const wrap = mesh(clothShell([
+      [H * 0.062, headY + H * 0.088],
+      [H * 0.098, headY + H * 0.062],
+      [H * 0.116, headY + H * 0.028],
+      [H * 0.112, headY - H * 0.002],
+      [H * 0.088, headY - H * 0.022]
+    ], { folds: 0.075, foldN: 13, seg: 26 }), 0xece6d6);
+    model.add(wrap);
+    const dome = mesh(new THREE.SphereGeometry(H * 0.080, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
+    dome.position.y = headY + H * 0.052;
+    model.add(dome);
+    const tail = mesh(new THREE.BoxGeometry(H * 0.055, H * 0.115, H * 0.014), 0xe4ddc9);
+    tail.position.set(0, headY - H * 0.03, -H * 0.10);
+    tail.rotation.x = 0.16;
+    model.add(tail);
+    const beard = mesh(new THREE.ConeGeometry(H * 0.038, H * 0.105, 12), 0xf3f0e8);
+    beard.rotation.x = Math.PI; beard.scale.z = 0.7;
+    beard.position.set(0, headY - H * 0.088, H * 0.050);
     model.add(beard);
+  } else if (isKid) {
+    const cap = mesh(new THREE.SphereGeometry(H * 0.086, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), new THREE.Color(tint).offsetHSL(0, 0.05, -0.10).getHex());
+    cap.position.y = headY + H * 0.030;
+    model.add(cap);
   } else {
-    // عمّة/طاقية بسيطة للراجل
-    const cap = mesh(new THREE.SphereGeometry(H * 0.084, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.45), new THREE.Color(tint).offsetHSL(0, 0, -0.12).getHex());
-    cap.position.y = headY + H * 0.032;
+    const cap = mesh(clothShell([[H * 0.082, headY + H * 0.050], [H * 0.086, headY + H * 0.030], [H * 0.084, headY + H * 0.012]],
+      { folds: 0.03, foldN: 10, seg: 20 }), new THREE.Color(tint).offsetHSL(0, 0, -0.14).getHex());
     model.add(cap);
   }
   return model;

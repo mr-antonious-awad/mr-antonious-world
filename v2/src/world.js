@@ -941,7 +941,7 @@ export function buildWorld(scene, quality) {
     });
     return built;
   }
-  ensureAreas(0, 28, true);
+  ensureAreas(0, 28);
   const dayNight = makeDayNight(scene, sun, hemi);
   const sage = makeSage(scene);
   const chest = makeChest(scene, colliders);

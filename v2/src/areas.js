@@ -275,11 +275,11 @@ export function makeHarbor(scene, colliders, heightAt, center) {
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9c8a63, roughness: 1 });
 
   // رصيف
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.28, 22), woodMat);
-  deck.position.set(cx, HY + 0.55, cz - 6);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.28, 26), woodMat);
+  deck.position.set(cx, HY + 0.55, cz - 9);
   deck.castShadow = deck.receiveShadow = true;
   g.add(deck);
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 3.4, 6), woodMat);
     post.position.set(cx - 1.7, HY - 0.9, cz + 3 - i * 3.2);
     g.add(post);
@@ -287,11 +287,11 @@ export function makeHarbor(scene, colliders, heightAt, center) {
     post2.position.x = cx + 1.7;
     g.add(post2);
   }
-  colliders.boxes.push({ x1: cx - 2.1, x2: cx + 2.1, z1: cz - 17, z2: cz + 5 });
+  colliders.boxes.push({ x1: cx - 2.1, x2: cx + 2.1, z1: cz - 22, z2: cz + 4 });
 
   // فلوكة
   const boat = new THREE.Group();
-  boat.position.set(cx + 8.5, HY - 0.5, cz - 12);
+  boat.position.set(cx + 8.5, HY - 0.5, cz - 17);
   boat.rotation.y = 0.15;
   const hull = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.75, 9, 10, 1, false, 0, Math.PI), woodMat);
   hull.rotation.z = Math.PI / 2;
@@ -317,7 +317,7 @@ export function makeHarbor(scene, colliders, heightAt, center) {
   boom.position.set(3.1, 0.8, 0);
   boat.add(boom);
   g.add(boat);
-  colliders.circles.push({ x: cx + 8.5, z: cz - 12, r: 4.5 });
+  colliders.circles.push({ x: cx + 8.5, z: cz - 17, r: 4.5 });
 
   // صناديق وشباك وبراميل على الرصيف
   for (let i = 0; i < 4; i++) {
@@ -341,7 +341,7 @@ export function makeHarbor(scene, colliders, heightAt, center) {
 
   // كوخ صغير عند بداية الرصيف
   const hut = new THREE.Group();
-  hut.position.set(cx - 5, HY, cz + 5);
+  hut.position.set(cx - 5, HY, cz + 7);
   const hutBody = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.6),
     new THREE.MeshStandardMaterial({ color: 0xd9c9a8, roughness: 1 }));
   hutBody.position.y = 1.4;
@@ -354,7 +354,7 @@ export function makeHarbor(scene, colliders, heightAt, center) {
   hutRoof.castShadow = true;
   hut.add(hutRoof);
   g.add(hut);
-  colliders.circles.push({ x: cx - 5, z: cz + 5, r: 2.6 });
+  colliders.circles.push({ x: cx - 5, z: cz + 7, r: 2.6 });
 
   // نخل على الشط
   for (let i = 0; i < 6; i++) {
@@ -364,7 +364,7 @@ export function makeHarbor(scene, colliders, heightAt, center) {
     colliders.circles.push({ x, z, r: 0.6 });
   }
 
-  return { group: g, center: new THREE.Vector3(cx, HY, cz), boatPos: new THREE.Vector3(cx + 8.5, HY, cz - 12) };
+  return { group: g, center: new THREE.Vector3(cx, HY, cz), boatPos: new THREE.Vector3(cx + 8.5, HY, cz - 17) };
 }
 
 /* ============================================================

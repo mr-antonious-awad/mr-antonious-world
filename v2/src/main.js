@@ -627,6 +627,20 @@ function frame(now) {
     interact: () => doInteract(),
     teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); },
     setView: (yaw, pitch) => { camYaw = yaw; if (typeof pitch === 'number') camPitch = pitch; },
+    photoSpot: (tx, tz, dist = 24) => {
+      const cs = world.colliders.circles, bs = world.colliders.boxes;
+      const clear = (px, pz) => {
+        for (const c of cs) if (Math.hypot(px - c.x, pz - c.z) < c.r + 2.2) return false;
+        for (const b of bs) if (px > b.x1 - 2.2 && px < b.x2 + 2.2 && pz > b.z1 - 2.2 && pz < b.z2 + 2.2) return false;
+        return true;
+      };
+      for (let i = 0; i < 32; i++) {
+        const a = (i / 32) * Math.PI * 2 + 0.15;
+        const px = tx + Math.cos(a) * dist, pz = tz + Math.sin(a) * dist;
+        if (clear(px, pz)) return { x: px, z: pz, yaw: Math.atan2(tx - px, tz - pz) + Math.PI, pitch: 0.3 };
+      }
+      return { x: tx, z: tz + dist, yaw: 0, pitch: 0.3 };
+    },
     getView: () => ({ camYaw, camPitch })
   };
   window.__gc = { phase: state.phase, coins: state.coins, stars: state.stars, fps, pos: player.pos.toArray(), camYaw, camPitch, grounded: player.grounded, busy: ui.busy };

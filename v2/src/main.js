@@ -950,9 +950,12 @@ function dressEgyptian(model, kind, tint, gltf) {
     c.roughness = 0.95; c.metalness = 0.0;
     return c;
   };
+  const hidden = new THREE.MeshStandardMaterial({ visible: false });
   model.traverse((o) => {
     if (!o.isMesh || !o.material) return;
-    o.material = Array.isArray(o.material) ? o.material.map(fixMat) : fixMat(o.material);
+    const isHead = /head/i.test(o.name || '');
+    const conv = (mt) => (isHead && /beige/i.test(mt.name || '') ? hidden : fixMat(mt));
+    o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
     o.castShadow = true; o.receiveShadow = true;
   });
 
@@ -1051,9 +1054,9 @@ function dressEgyptian(model, kind, tint, gltf) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x2a4356;
     // طرحة واحدة من فوق الراس ومرمية على الكتفين، مفتوحة من قدام
     const scarfPts = [
-      [H * 0.034, hy + H * 0.082],
-      [H * 0.074, hy + H * 0.064],
-      [H * 0.096, hy + H * 0.030],
+      [H * 0.040, hy + H * 0.088],
+      [H * 0.078, hy + H * 0.066],
+      [H * 0.098, hy + H * 0.030],
       [H * 0.103, hy - H * 0.010],
       [H * 0.114, hy - H * 0.060],
       [H * 0.136, hy - H * 0.120],
@@ -1065,24 +1068,24 @@ function dressEgyptian(model, kind, tint, gltf) {
     model.add(scarf);
   } else if (isElder) {
     const wrap = mesh(clothShell([
-      [H * 0.052, hy + H * 0.068],
-      [H * 0.078, hy + H * 0.050],
-      [H * 0.092, hy + H * 0.022],
-      [H * 0.089, hy - H * 0.004],
-      [H * 0.076, hy - H * 0.022]
-    ], { folds: 0.10, foldN: 13, seg: 26 }), 0xece6d6);
+      [H * 0.050, hy + H * 0.060],
+      [H * 0.072, hy + H * 0.044],
+      [H * 0.082, hy + H * 0.020],
+      [H * 0.080, hy - H * 0.004],
+      [H * 0.070, hy - H * 0.020]
+    ], { folds: 0.13, foldN: 15, seg: 26 }), 0xece6d6);
     wrap.position.set(hx, 0, hz);
     model.add(wrap);
-    const dome = mesh(new THREE.SphereGeometry(H * 0.064, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
-    dome.position.set(hx, hy + H * 0.052, hz);
+    const dome = mesh(new THREE.SphereGeometry(H * 0.056, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0xece6d6);
+    dome.position.set(hx, hy + H * 0.042, hz);
     model.add(dome);
     const tail = mesh(new THREE.BoxGeometry(H * 0.050, H * 0.110, H * 0.012), 0xe4ddc9);
     tail.position.set(hx, hy - H * 0.030, hz - H * 0.095);
     tail.rotation.x = 0.16;
     model.add(tail);
-    const beard = mesh(new THREE.ConeGeometry(H * 0.030, H * 0.082, 12), 0xf3f0e8);
-    beard.rotation.x = Math.PI; beard.scale.z = 0.55;
-    beard.position.set(hx, hy - H * 0.080, hz + H * 0.052);
+    const beard = mesh(new THREE.ConeGeometry(H * 0.034, H * 0.098, 12), 0xf3f0e8);
+    beard.rotation.x = Math.PI; beard.scale.z = 0.6;
+    beard.position.set(hx, hy - H * 0.086, hz + H * 0.058);
     model.add(beard);
   } else if (isKid) {
     const cap = mesh(new THREE.SphereGeometry(H * 0.082, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.44), new THREE.Color(tint).offsetHSL(0, 0.05, -0.10).getHex());

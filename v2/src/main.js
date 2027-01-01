@@ -5,6 +5,8 @@ import { QUESTIONS, SAGE_LINES, SAGE_REPEAT, SAGE_AFTER, CHEST_INTRO, PORTAL_LOC
 import { UI } from './ui.js';
 import { Sfx } from './audio.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { AREAS } from './content.js';
+import { WordArena } from './minigame.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /* ---------------- إعدادات الجودة ---------------- */
@@ -65,6 +67,11 @@ const state = {
   xp: 0,
   hp: 100,
   stamina: 100,
+  gems: 0,
+  hiddenChests: 0,
+  levers: 0,
+  bestRace: 0,
+  arcadeBest: 0,
   started: false,
   paused: false
 };
@@ -314,6 +321,23 @@ function initInteractables() {
     { id: 'chest', pos: world.chest.pos, r: 4.2, label: 'افتح الصندوق', action: openChest, enabled: () => state.phase === 2 },
     { id: 'portal', pos: world.portal.pos, r: 4.6, label: 'ادخل البوابة', action: usePortal, enabled: () => state.phase >= 2 }
   );
+  world.chests.list.forEach((c, i) => {
+    interactables.push({ id: 'hc' + i, pos: c.pos, r: 3.4, label: 'افتح الصندوق المخبّي', enabled: () => !c.open,
+      action: () => { c.open = true; state.hiddenChests++; addReward(30, 1); sfx.reward(); ui.toast('كنز مخبّي! +30 عملة', 2400); saveGame(); } });
+  });
+  world.levers.levers.forEach((l, i) => {
+    interactables.push({ id: 'lv' + i, pos: l.pos, r: 3.0, label: 'اسحب الرافعة', enabled: () => !l.pulled,
+      action: () => {
+        if (!world.levers.pull(i)) return;
+        sfx.gate();
+        state.levers = world.levers.levers.filter((x) => x.pulled).length;
+        ui.toast('رافعة! ' + state.levers + '/3', 1600);
+        if (world.levers.open) { addReward(40, 1); ui.toast('البوابة السرية اتفتحت! +40 عملة', 3000); }
+        saveGame();
+      } });
+  });
+  interactables.push({ id: 'race', pos: world.race.start, r: 4.2, label: 'ابدأ السباق', action: startRace, enabled: () => !raceState.running });
+  interactables.push({ id: 'arcade', pos: world.village.arcadePos, r: 4.4, label: 'العب ساحة الكلمات', action: openArcade, enabled: () => true });
   villagerNodes.forEach((v) => {
     const data = VILLAGERS.find((x) => x.id === v.id);
     interactables.push({ id: 'npc_' + v.id, pos: v.pos, r: 3.6, label: 'كلّم ' + data.name, action: () => talkTo(v), enabled: () => true });
@@ -339,6 +363,95 @@ function doInteract() {
   if (active) active.action();
 }
 
+/* ---------------- المهام والحفظ ---------------- */
+const QUESTS = [
+  { id: 'castle', title: 'قلعة القواعد', desc: 'افتح البوابة وصندوق الكنز', prog: () => (state.phase >= 3 ? 'خلصت' : state.phase >= 2 ? 'جوّه القلعة' : 'مقفولة'), done: () => state.phase >= 3 },
+  { id: 'gems', title: 'جمع الجواهر', desc: '12 جوهرة منتشرة في العالم', prog: () => state.gems + '/12', done: () => state.gems >= 12 },
+  { id: 'chests', title: 'الكنوز المخبّية', desc: '3 صناديق في الغابة والبحيرة والجبل', prog: () => state.hiddenChests + '/3', done: () => state.hiddenChests >= 3 },
+  { id: 'race', title: 'سباق الحلبات', desc: 'عدّي 5 حلبات بأسرع وقت', prog: () => (state.bestRace ? state.bestRace.toFixed(1) + ' ث' : 'لسه'), done: () => state.bestRace > 0 },
+  { id: 'levers', title: 'لغز الرافعات', desc: 'اسحب الرافعات التلاتة', prog: () => state.levers + '/3', done: () => state.levers >= 3 },
+  { id: 'people', title: 'أهل القرية', desc: 'كلّم كل الناس', prog: () => talkedTo.size + '/3', done: () => talkedTo.size >= 3 },
+  { id: 'arcade', title: 'ساحة الكلمات', desc: 'العب في كشك الأركيد واجيب 100 نقطة', prog: () => state.arcadeBest + '/100', done: () => state.arcadeBest >= 100 }
+];
+function renderQuests() {
+  const el = document.getElementById('questList');
+  if (!el) return;
+  el.innerHTML = QUESTS.map((q) => {
+    const done = q.done();
+    return `<div class="quest ${done ? 'done' : ''}"><span class="qic">${done ? ICONS.crown : ICONS.compass}</span><span><b>${q.title}</b><span>${q.desc} — ${q.prog()}</span></span></div>`;
+  }).join('');
+}
+function saveGame() {
+  try {
+    localStorage.setItem('gc_save2', JSON.stringify({
+      coins: state.coins, stars: state.stars, xp: state.xp, gems: state.gems,
+      hiddenChests: state.hiddenChests, levers: state.levers, phase: state.phase,
+      bestRace: state.bestRace, arcadeBest: state.arcadeBest,
+      talked: [...talkedTo], x: player.pos.x, z: player.pos.z
+    }));
+  } catch (e) {}
+}
+function loadGame() {
+  try {
+    const d = JSON.parse(localStorage.getItem('gc_save2') || '{}');
+    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest'].forEach((k) => {
+      if (typeof d[k] === 'number') state[k] = d[k];
+    });
+    if (Array.isArray(d.talked)) d.talked.forEach((t) => talkedTo.add(t));
+    if (typeof d.x === 'number' && typeof d.z === 'number') { player.pos.set(d.x, terrainHeight(d.x, d.z), d.z); }
+    ui.setCoins(state.coins); ui.setStars(state.stars); ui.setXp(state.xp);
+    if (state.phase >= 2) { world.castle.open(); world.rune.active = false; }
+    if (state.phase >= 3) { world.chest.open(); world.portal.unlock(); }
+  } catch (e) {}
+}
+
+/* ---------------- سباق بالوقت ---------------- */
+const raceState = { running: false, t: 0, next: 0 };
+function startRace() {
+  if (raceState.running) return;
+  raceState.running = true; raceState.t = 0; raceState.next = 0;
+  world.race.reset();
+  ui.toast('السباق بدأ! عدّي الحلقات بالترتيب ⏱', 2500);
+  sfx.click();
+}
+function updateRace(dt) {
+  if (!raceState.running) return;
+  raceState.t += dt;
+  const rings = world.race.rings;
+  const r = rings[raceState.next];
+  if (!r) return;
+  if (Math.hypot(player.pos.x - r.pos.x, player.pos.z - r.pos.z) < 3.2) {
+    r.hit = true;
+    r.mesh.material.color.setHex(0x3ddc97);
+    r.mesh.material.emissiveIntensity = 2.2;
+    sfx.coin();
+    raceState.next++;
+    if (raceState.next >= rings.length) {
+      raceState.running = false;
+      const t = raceState.t;
+      if (!state.bestRace || t < state.bestRace) { state.bestRace = t; ui.toast(`أفضل وقت جديد: ${t.toFixed(1)} ث 🏁`, 3500); }
+      else ui.toast(`خلصت السباق في ${t.toFixed(1)} ث (أفضل: ${state.bestRace.toFixed(1)} ث)`, 3000);
+      addReward(25, 1);
+      saveGame();
+    }
+  }
+}
+
+/* ---------------- كشك الأركيد ---------------- */
+let arena = null;
+function openArcade() {
+  if (!arena) arena = new WordArena(sfx, (score) => {
+    state.arcadeBest = Math.max(state.arcadeBest, score);
+    addReward(Math.floor(score / 4), score >= 100 ? 1 : 0);
+    saveGame();
+    if (score >= 100) ui.toast('جبت 100 نقطة في ساحة الكلمات! 🏆', 3000);
+    state.paused = false;
+    last = performance.now();
+  });
+  arena.start();
+  state.paused = true;
+}
+
 /* ---------------- مينيماب ---------------- */
 const mmEl = document.getElementById('minimap');
 const mmCtx = mmEl ? mmEl.getContext('2d') : null;
@@ -359,6 +472,15 @@ function drawMinimap() {
   mmCtx.fillRect(cx - 23 * scale, cz - 23 * scale, 46 * scale, 46 * scale);
   mmCtx.strokeStyle = '#d4af37'; mmCtx.lineWidth = 1.5;
   mmCtx.strokeRect(cx - 23 * scale, cz - 23 * scale, 46 * scale, 46 * scale);
+  Object.values(AREAS).forEach((a) => {
+    const [mx, my] = map(a.x, a.z);
+    mmCtx.beginPath(); mmCtx.arc(mx, my, 6, 0, 7); mmCtx.fillStyle = 'rgba(212,175,55,.25)'; mmCtx.fill();
+  });
+  world.gems.list.forEach((gm) => {
+    if (gm.taken) return;
+    const [mx, my] = map(gm.pos.x, gm.pos.z);
+    mmCtx.beginPath(); mmCtx.arc(mx, my, 1.8, 0, 7); mmCtx.fillStyle = '#7ef0d0'; mmCtx.fill();
+  });
   [[world.sage.pos.x, world.sage.pos.z, '#7ee787'], [world.chest.pos.x, world.chest.pos.z, '#ffd24d'], [world.portal.pos.x, world.portal.pos.z, '#39d6c0']].forEach(([x, z, col]) => {
     const [mx, my] = map(x, z);
     mmCtx.beginPath(); mmCtx.arc(mx, my, 3, 0, 7); mmCtx.fillStyle = col; mmCtx.fill();
@@ -370,7 +492,19 @@ function drawMinimap() {
 }
 
 /* ---------------- loop ---------------- */
-let mmTimer = 0;
+let mmTimer = 0, saveTimer = 0, areaTimer = null, currentArea = '';
+function updateArea() {
+  let best = '', bd = 1e9;
+  Object.values(AREAS).forEach((a) => {
+    const d = Math.hypot(player.pos.x - a.x, player.pos.z - a.z);
+    if (d < a.r + 14 && d < bd) { bd = d; best = a.name; }
+  });
+  if (best && best !== currentArea) {
+    currentArea = best;
+    const el = document.getElementById('areaTag');
+    if (el) { el.textContent = best; el.classList.remove('hidden'); el.classList.add('show'); clearTimeout(areaTimer); areaTimer = setTimeout(() => el.classList.remove('show'), 2600); }
+  }
+}
 let last = performance.now();
 let elapsed = 0;
 let frames = 0, fpsT = 0, fps = 0;
@@ -421,6 +555,38 @@ function frame(now) {
   mmTimer += dt;
   if (mmTimer > 0.12) { mmTimer = 0; drawMinimap(); }
 
+  world.chests.list.forEach((c, i) => {
+    interactables.push({ id: 'hc' + i, pos: c.pos, r: 3.4, label: 'افتح الصندوق المخبّي', enabled: () => !c.open,
+      action: () => { c.open = true; state.hiddenChests++; addReward(30, 1); sfx.reward(); ui.toast('كنز مخبّي! +30 عملة', 2400); saveGame(); } });
+  });
+  world.levers.levers.forEach((l, i) => {
+    interactables.push({ id: 'lv' + i, pos: l.pos, r: 3.0, label: 'اسحب الرافعة', enabled: () => !l.pulled,
+      action: () => {
+        if (!world.levers.pull(i)) return;
+        sfx.gate();
+        state.levers = world.levers.levers.filter((x) => x.pulled).length;
+        ui.toast('رافعة! ' + state.levers + '/3', 1600);
+        if (world.levers.open) { addReward(40, 1); ui.toast('البوابة السرية اتفتحت! +40 عملة', 3000); }
+        saveGame();
+      } });
+  });
+  interactables.push({ id: 'race', pos: world.race.start, r: 4.2, label: 'ابدأ السباق', action: startRace, enabled: () => !raceState.running });
+  interactables.push({ id: 'arcade', pos: world.village.arcadePos, r: 4.4, label: 'العب ساحة الكلمات', action: openArcade, enabled: () => true });
+  // تجميع الجواهر
+  world.gems.list.forEach((gm) => {
+    if (gm.taken) return;
+    if (Math.hypot(player.pos.x - gm.pos.x, player.pos.z - gm.pos.z) < 2.2) {
+      gm.taken = true; gm.mesh.visible = false; gm.light.intensity = 0;
+      state.gems++;
+      addReward(5, 0);
+      ui.toast('جوهرة! ' + state.gems + '/12', 1400);
+      saveGame();
+    }
+  });
+  updateRace(dt);
+  updateArea();
+  saveTimer += dt;
+  if (saveTimer > 6) { saveTimer = 0; saveGame(); }
   villagerNodes.forEach((v) => { if (v.mixer) v.mixer.update(dt); });
   world.update(dt, elapsed);
   world.followShadow(player.pos);
@@ -485,7 +651,7 @@ function renderAch() {
     `<div class="badge ${a.got ? 'got' : ''}"><span class="bi">${a.got ? ICONS[a.i] : ICONS.lock}</span><span><b>${a.n}</b><br><span style="opacity:.75;font-size:12px">${a.d}</span></span></div>`).join('');
 }
 function openMenu() {
-  renderInv(); renderAch();
+  renderInv(); renderAch(); renderQuests();
   menuEl.classList.remove('hidden');
   state.paused = true;
   showTab('map');
@@ -611,6 +777,7 @@ function talkTo(v) {
 buildAll().then(() => {
   loadNPC();
   loadVillagers();
+  loadGame();
   initInteractables();
   onResize();
   ui.setProgress(1, 'جاهز!');

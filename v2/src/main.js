@@ -414,6 +414,8 @@ const QUESTS = [
   { id: 'race', title: 'سباق الحلبات', desc: 'عدّي 5 حلبات بأسرع وقت', prog: () => (state.bestRace ? state.bestRace.toFixed(1) + ' ث' : 'لسه'), done: () => state.bestRace > 0 },
   { id: 'levers', title: 'لغز الرافعات', desc: 'اسحب الرافعات التلاتة', prog: () => state.levers + '/3', done: () => state.levers >= 3 },
   { id: 'people', title: 'أهل القرية', desc: 'كلّم كل الناس', prog: () => talkedTo.size + '/' + VILLAGERS.length, done: () => talkedTo.size >= VILLAGERS.length },
+  { id: 'island', title: 'جزيرة النيل', desc: 'اركب الفلوكة وافتح كنز الجزيرة', prog: () => (state.islandChest ? 'خلصت' : state.islandVisited ? 'وصلت الجزيرة' : 'لسه'), done: () => !!state.islandChest },
+  { id: 'boss', title: 'زعيم القلعة', desc: 'اهزم زعيم بوابة القلعة', prog: () => (state.bossDone ? 'خلصت' : 'لسه'), done: () => !!state.bossDone },
   { id: 'arcade', title: 'ساحة الكلمات', desc: 'العب في كشك الأركيد واجيب 100 نقطة', prog: () => state.arcadeBest + '/100', done: () => state.arcadeBest >= 100 }
 ];
 function renderQuests() {
@@ -437,7 +439,7 @@ function saveGame() {
 function loadGame() {
   try {
     const d = JSON.parse(localStorage.getItem('gc_save2') || '{}');
-    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest', 'boots', 'hp'].forEach((k) => {
+    ['coins', 'stars', 'xp', 'gems', 'hiddenChests', 'levers', 'phase', 'bestRace', 'arcadeBest', 'boots', 'hp', 'islandVisited', 'islandChest', 'bossDone'].forEach((k) => {
       if (typeof d[k] === 'number') state[k] = d[k];
     });
     if (Array.isArray(d.talked)) d.talked.forEach((t) => talkedTo.add(t));
@@ -974,6 +976,72 @@ buildAll().then(() => {
         }
       });
     });
+  });
+  /* ---------------- جزيرة النيل: فلوكة + كنز + زعيم ---------------- */
+  const ISLAND = { x: 84, z: -78 };
+  const onIsland = () => Math.hypot(player.pos.x - ISLAND.x, player.pos.z + 78) < 16;
+  function feluccaTrip() {
+    if (onIsland()) {
+      const sp = safeSpot(81, -44);
+      player.pos.x = sp.x; player.pos.z = sp.z;
+      player.pos.y = terrainHeight(sp.x, sp.z);
+      sfx.reward();
+      ui.toast('رجعت للميناء بالفلوكة ⛵', 2200);
+    } else {
+      player.pos.x = 84; player.pos.z = -74;
+      player.pos.y = terrainHeight(84, -74);
+      state.islandVisited = true;
+      sfx.gate();
+      ui.toast('وصلت جزيرة النيل! ⛵ في كنز عند المقام', 2800);
+      setObjective('افتح صندوق جزيرة النيل');
+      saveGame();
+    }
+    if (player.vel && player.vel.set) player.vel.set(0, 0, 0);
+  }
+  interactables.push({
+    id: 'felucca', pos: new THREE.Vector3(81, 0, -44), r: 5.0,
+    label: 'اركب الفلوكة', enabled: () => true,
+    action: () => {
+      if (onIsland()) return feluccaTrip();
+      if (Math.hypot(player.pos.x - 81, player.pos.z + 44) < 6) return feluccaTrip();
+      ui.toast('الفلوكة واقفة عند ميناء النيل', 1800);
+    }
+  });
+  interactables.push({
+    id: 'islandChest', pos: new THREE.Vector3(84, 0, -83), r: 4.0,
+    label: 'افتح صندوق الجزيرة', enabled: () => !state.islandChest,
+    action: () => {
+      state.islandChest = true;
+      addReward(25, 1);
+      sfx.reward();
+      ui.toast('كنز الجزيرة! +25 عملة ونجمة ⭐', 3000);
+      saveGame();
+    }
+  });
+
+  /* الزعيم عند بوابة القلعة */
+  interactables.push({
+    id: 'boss', pos: new THREE.Vector3(0, 0, -18), r: 5.0,
+    label: state.bossDone ? 'الزعيم انهزم خلاص' : 'قاتل زعيم القلعة',
+    enabled: () => true,
+    action: () => {
+      if (state.bossDone) { ui.toast('الزعيم بقى صاحبك بعد ما غلبته ⚔️', 2000); return; }
+      ui.say('زعيم القلعة', ['أنا حارس القلعة! لو جاوبت صح على أسئلتي هعدّيك… ولو غلطت هتخسر صحة!'], () => {
+        ui.quiz(pickQuestions(5), { title: '⚔️ معركة الزعيم' }, (res) => {
+          const dmg = res.wrong * 16;
+          state.hp = Math.max(5, state.hp - dmg);
+          if (res.wrong <= 2) {
+            state.bossDone = true;
+            addReward(40, 2);
+            sfx.reward();
+            ui.toast('غلبت زعيم القلعة! +40 عملة ونجمتين ⭐⭐', 3500);
+          } else {
+            ui.toast('الزعيم غلبك… خسرت ' + dmg + '% من صحتك، جرّب تاني', 3200);
+          }
+          saveGame();
+        });
+      });
+    }
   });
   initInteractables();
   onResize();

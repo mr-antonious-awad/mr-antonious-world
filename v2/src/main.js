@@ -1021,11 +1021,11 @@ function dressEgyptian(model, kind, tint, gltf) {
 
   // كمّين (أكمام واسعة)
   const sleeve = (sx) => {
-    const g = clothShell([[H * 0.052, -H * 0.105], [H * 0.062, -H * 0.05], [H * 0.078, H * 0.02], [H * 0.082, H * 0.075]],
-      { folds: 0.06, foldN: 8, seg: 16, zScale: 0.95 });
+    const g = clothShell([[H * 0.048, -H * 0.118], [H * 0.056, -H * 0.05], [H * 0.070, H * 0.015], [H * 0.076, H * 0.072]],
+      { folds: 0.07, foldN: 8, seg: 16, zScale: 0.95 });
     const m = mesh(g, robeCol);
     m.position.set(sx * chestR * 0.92, y0 + H * 0.655, 0);
-    m.rotation.z = sx * 0.30;
+    m.rotation.z = sx * 0.52;
     return m;
   };
   model.add(sleeve(1)); model.add(sleeve(-1));
@@ -1054,9 +1054,9 @@ function dressEgyptian(model, kind, tint, gltf) {
     const tarhaCol = kind === 'girl' ? 0xd9b9c4 : 0x2a4356;
     // طرحة واحدة من فوق الراس ومرمية على الكتفين، مفتوحة من قدام
     const scarfPts = [
-      [H * 0.040, hy + H * 0.088],
-      [H * 0.078, hy + H * 0.066],
-      [H * 0.098, hy + H * 0.030],
+      [H * 0.046, hy + H * 0.112],
+      [H * 0.084, hy + H * 0.086],
+      [H * 0.101, hy + H * 0.042],
       [H * 0.103, hy - H * 0.010],
       [H * 0.114, hy - H * 0.060],
       [H * 0.136, hy - H * 0.120],

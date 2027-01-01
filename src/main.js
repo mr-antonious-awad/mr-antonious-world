@@ -62,6 +62,8 @@ const state = {
   coins: 0,
   stars: 0,
   xp: 0,
+  hp: 100,
+  stamina: 100,
   started: false,
   paused: false
 };
@@ -332,7 +334,38 @@ function doInteract() {
   if (active) active.action();
 }
 
+/* ---------------- مينيماب ---------------- */
+const mmEl = document.getElementById('minimap');
+const mmCtx = mmEl ? mmEl.getContext('2d') : null;
+function drawMinimap() {
+  if (!mmCtx || !world || !player) return;
+  const S = mmEl.width, R = S / 2, scale = R / 66;
+  const px = player.pos.x, pz = player.pos.z;
+  const map = (x, z) => [R + (x - px) * scale, R + (z - pz) * scale];
+  mmCtx.clearRect(0, 0, S, S);
+  mmCtx.save();
+  mmCtx.beginPath(); mmCtx.arc(R, R, R - 1, 0, Math.PI * 2); mmCtx.clip();
+  mmCtx.fillStyle = '#152534'; mmCtx.fillRect(0, 0, S, S);
+  const [ax, az] = map(0, 34), [bx, bz] = map(0, -18);
+  mmCtx.strokeStyle = 'rgba(206,186,146,.45)'; mmCtx.lineWidth = 5;
+  mmCtx.beginPath(); mmCtx.moveTo(ax, az); mmCtx.lineTo(bx, bz); mmCtx.stroke();
+  const [cx, cz] = map(0, -45);
+  mmCtx.fillStyle = 'rgba(150,146,132,.9)';
+  mmCtx.fillRect(cx - 23 * scale, cz - 23 * scale, 46 * scale, 46 * scale);
+  mmCtx.strokeStyle = '#d4af37'; mmCtx.lineWidth = 1.5;
+  mmCtx.strokeRect(cx - 23 * scale, cz - 23 * scale, 46 * scale, 46 * scale);
+  [[world.sage.pos.x, world.sage.pos.z, '#7ee787'], [world.chest.pos.x, world.chest.pos.z, '#ffd24d'], [world.portal.pos.x, world.portal.pos.z, '#39d6c0']].forEach(([x, z, col]) => {
+    const [mx, my] = map(x, z);
+    mmCtx.beginPath(); mmCtx.arc(mx, my, 3, 0, 7); mmCtx.fillStyle = col; mmCtx.fill();
+  });
+  mmCtx.translate(R, R); mmCtx.rotate(Math.PI - player.yaw);
+  mmCtx.beginPath(); mmCtx.moveTo(0, -7.5); mmCtx.lineTo(5.5, 6.5); mmCtx.lineTo(0, 3.5); mmCtx.lineTo(-5.5, 6.5); mmCtx.closePath();
+  mmCtx.fillStyle = '#ffffff'; mmCtx.fill();
+  mmCtx.restore();
+}
+
 /* ---------------- loop ---------------- */
+let mmTimer = 0;
 let last = performance.now();
 let elapsed = 0;
 let frames = 0, fpsT = 0, fps = 0;
@@ -373,6 +406,16 @@ function frame(now) {
   camera.position.lerp(desired, 1 - Math.exp(-9 * dt));
   camera.lookAt(target);
 
+  // ستامينا
+  const runningNow = input.run && player.speed > 4.2 && player.grounded;
+  state.stamina = Math.max(0, Math.min(100, state.stamina + (runningNow ? -20 : 15) * dt));
+  if (state.stamina <= 0.5) { touchIn.run = false; keyIn.run = false; const rb = document.getElementById('btnRun'); if (rb) rb.classList.remove('on'); }
+  const hpEl = document.getElementById('hpFill'), stEl = document.getElementById('stFill');
+  if (hpEl) hpEl.style.width = state.hp + '%';
+  if (stEl) stEl.style.width = state.stamina + '%';
+  mmTimer += dt;
+  if (mmTimer > 0.12) { mmTimer = 0; drawMinimap(); }
+
   world.update(dt, elapsed);
   world.followShadow(player.pos);
   updateInteract();
@@ -387,6 +430,20 @@ function frame(now) {
 }
 
 
+/* ---------------- أيقونات SVG حقيقية للأيتمات ---------------- */
+const ICONS = {
+  key: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2a6 6 0 0 0-5.7 7.9L2 16.2V22h5.8l1.5-1.5V18h2.5l1.5-1.5V14h1.8A6 6 0 1 0 14 2zm2.5 3.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10l4 6-9 14L3 8l4-6zm1.2 2L5 8h4.2L8.2 4zm3.3 0l1.5 4h1.6l1.5-4h-4.6zm5.3 0l-.9 4H20l-3.2-4zM6.2 10l4 8.5L12 10H6.2zm7.8 0l1.8 8.5L19.8 10H14z"/></svg>',
+  scroll: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h11a3 3 0 0 1 3 3v2h-2V5a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2h2v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5a3 3 0 0 1 2-3zm3 5h6v2H8V7zm0 4h6v2H8v-2zm0 4h4v2H8v-2z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3zm0 3.2L6 7.4V11c0 3.7 2.3 6.9 6 8.4 3.7-1.5 6-4.7 6-8.4V7.4l-6-2.2z"/></svg>',
+  compass: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm4.2 3.8l-2.6 6.4-6.4 2.6 2.6-6.4 6.4-2.6zM12 10.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm0 2a3 3 0 0 1 3 3v2H9V7a3 3 0 0 1 3-3zm0 9a2 2 0 0 1 1 3.7V19h-2v-2.3A2 2 0 0 1 12 13z"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18l1.5-11-5.5 4L12 4 7 11 1.5 7 3 18zm0 2v2h18v-2H3z"/></svg>',
+  potion: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2h4v2h-1v3.2l4.3 7.4A4.5 4.5 0 0 1 13.4 22h-2.8a4.5 4.5 0 0 1-3.9-7.4L11 7.2V4h-1V2zm1.6 8L9.2 14h5.6l-2.4-4h-1.8z"/></svg>',
+  sword: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 2l7.5 2-2 7.5-8 8-3-3 8-8L14.5 2zM3.7 17.1l3.2 3.2-2 2L1.7 19.1l2-2z"/></svg>',
+  coin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM11 7v1.3c-1.3.2-2.2 1.1-2.2 2.3 0 1.4 1 2 2.6 2.5 1 .3 1.3.5 1.3 1 0 .5-.5.8-1.2.8-.8 0-1.4-.3-1.6-1H8.6c.1 1.3 1 2.2 2.4 2.4V18h1.6v-1.2c1.4-.2 2.4-1.1 2.4-2.5 0-1.4-1-2-2.7-2.5-1-.3-1.2-.5-1.2-.9 0-.5.4-.8 1.1-.8.7 0 1.2.3 1.4.9h1.3c-.1-1.2-.9-2-2.3-2.2V7H11z"/></svg>'
+};
+
 /* ---------------- القائمة: خريطة / حقيبة / إنجازات ---------------- */
 const menuEl = document.getElementById('menu');
 function showTab(tab) {
@@ -397,25 +454,29 @@ function showTab(tab) {
 }
 function renderInv() {
   const items = [
-    { i: '🗝', n: 'مفتاح الرون', got: state.phase >= 2 },
-    { i: '💎', n: 'جوهرة الكنز', got: state.phase >= 3 },
-    { i: '📜', n: 'خريطة العالم', got: true },
-    { i: '🛡', n: 'درع القواعد', got: state.phase >= 4 }
+    { i: 'key', n: 'مفتاح الرون', got: state.phase >= 2 },
+    { i: 'gem', n: 'جوهرة الكنز', got: state.phase >= 3 },
+    { i: 'scroll', n: 'خريطة العالم', got: true },
+    { i: 'potion', n: 'جرعة الطاقة', got: true },
+    { i: 'shield', n: 'درع القواعد', got: state.phase >= 4 },
+    { i: 'sword', n: 'سيف الكلمات', got: state.phase >= 3 },
+    { i: 'coin', n: 'عملات', got: state.coins > 0 },
+    { i: 'crown', n: 'تاج المنطقة', got: state.phase >= 4 }
   ];
   const slots = [];
-  items.forEach((it) => slots.push(`<div class="slot ${it.got ? 'has' : ''}" title="${it.n}">${it.got ? it.i : '؟'}</div>`));
+  items.forEach((it) => slots.push(`<div class="slot ${it.got ? 'has' : ''}" title="${it.n}">${it.got ? ICONS[it.i] : ICONS.lock}</div>`));
   for (let i = slots.length; i < 10; i++) slots.push('<div class="slot"></div>');
   document.getElementById('invSlots').innerHTML = slots.join('');
 }
 function renderAch() {
   const list = [
-    { i: '🧭', n: 'المستكشف', d: 'دخلت عالم القلعة', got: state.started },
-    { i: '🔓', n: 'حلّال الألغاز', d: 'فتحت بوابة القلعة', got: state.phase >= 2 },
-    { i: '💎', n: 'صاحب الكنز', d: 'فتحت صندوق الكنز', got: state.phase >= 3 },
-    { i: '👑', n: 'بطل أنطونيوس', d: 'خلصت المنطقة الأولى', got: state.phase >= 4 }
+    { i: 'compass', n: 'المستكشف', d: 'دخلت عالم القلعة', got: state.started },
+    { i: 'key', n: 'حلّال الألغاز', d: 'فتحت بوابة القلعة', got: state.phase >= 2 },
+    { i: 'gem', n: 'صاحب الكنز', d: 'فتحت صندوق الكنز', got: state.phase >= 3 },
+    { i: 'crown', n: 'بطل أنطونيوس', d: 'خلصت المنطقة الأولى', got: state.phase >= 4 }
   ];
   document.getElementById('achList').innerHTML = list.map((a) =>
-    `<div class="badge ${a.got ? 'got' : ''}"><span class="bi">${a.got ? a.i : '🔒'}</span><span><b>${a.n}</b><br><span style="opacity:.75;font-size:12px">${a.d}</span></span></div>`).join('');
+    `<div class="badge ${a.got ? 'got' : ''}"><span class="bi">${a.got ? ICONS[a.i] : ICONS.lock}</span><span><b>${a.n}</b><br><span style="opacity:.75;font-size:12px">${a.d}</span></span></div>`).join('');
 }
 function openMenu() {
   renderInv(); renderAch();

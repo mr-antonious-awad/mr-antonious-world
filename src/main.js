@@ -50,7 +50,9 @@ const state = {
 };
 
 /* ---------------- input ---------------- */
-const input = { forward: 0, strafe: 0, run: false, jump: false };
+const keyIn = { forward: 0, strafe: 0, run: false };
+const touchIn = { forward: 0, strafe: 0, run: false };
+const input = { forward: 0, strafe: 0, run: false };
 const keys = Object.create(null);
 let camYaw = 0, camPitch = 0.42, camDist = 8.4;
 let jumpQueued = false, interactQueued = false;
@@ -60,7 +62,7 @@ addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Space') jumpQueued = true;
   if (e.code === 'KeyE') interactQueued = true;
-});
+}, { passive: false });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 
 function readKeyboard() {
@@ -69,102 +71,113 @@ function readKeyboard() {
   if (keys.KeyS || keys.ArrowDown) f -= 1;
   if (keys.KeyA || keys.ArrowLeft) s -= 1;
   if (keys.KeyD || keys.ArrowRight) s += 1;
-  input.forward = f;
-  input.strafe = s;
-  input.run = !!(keys.ShiftLeft || keys.ShiftRight);
+  keyIn.forward = f;
+  keyIn.strafe = s;
+  keyIn.run = !!(keys.ShiftLeft || keys.ShiftRight);
+}
+function combineInput() {
+  input.forward = Math.max(-1, Math.min(1, keyIn.forward + touchIn.forward));
+  input.strafe = Math.max(-1, Math.min(1, keyIn.strafe + touchIn.strafe));
+  input.run = keyIn.run || touchIn.run;
 }
 
-/* --- جويستيك اللمس --- */
+/* --- جويستيك لمس (Pointer Events: موبايل + ماوس) --- */
 const joyZone = document.getElementById('joyZone');
 const joyEl = document.getElementById('joystick');
 const stickEl = document.getElementById('stick');
-let joyId = null, joyCX = 0, joyCY = 0;
 const JOY_R = 46;
+let joyId = null, joyBaseX = 0, joyBaseY = 0;
 
+function setJoy(x, y) {
+  let dx = x - joyBaseX, dy = y - joyBaseY;
+  const d = Math.hypot(dx, dy);
+  if (d > JOY_R) { dx = dx / d * JOY_R; dy = dy / d * JOY_R; }
+  stickEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  touchIn.strafe = dx / JOY_R;
+  touchIn.forward = -dy / JOY_R;
+  touchIn.run = d > JOY_R * 0.88;
+}
 function joyStart(e) {
-  if (state.paused || ui.busy) return;
-  const t = e.changedTouches ? e.changedTouches[0] : e;
-  joyId = t.identifier !== undefined ? t.identifier : 'mouse';
-  joyCX = t.clientX; joyCY = t.clientY;
-  joyEl.classList.add('active');
-  joyEl.style.left = (joyCX - 62) + 'px';
+  if (ui.busy) return;
+  e.preventDefault();
+  if (joyZone.setPointerCapture) { try { joyZone.setPointerCapture(e.pointerId); } catch (err) {} }
+  joyId = e.pointerId;
+  joyBaseX = e.clientX; joyBaseY = e.clientY;
+  const r = joyEl.getBoundingClientRect();
+  joyEl.style.left = (joyBaseX - r.width / 2) + 'px';
+  joyEl.style.top = (joyBaseY - r.height / 2) + 'px';
   joyEl.style.bottom = 'auto';
-  joyEl.style.top = (joyCY - 62) + 'px';
-  joyMove(e);
+  joyEl.classList.add('active');
+  setJoy(e.clientX, e.clientY);
 }
 function joyMove(e) {
-  if (joyId === null) return;
-  const list = e.changedTouches || e.touches || [e];
-  for (const t of list) {
-    const id = t.identifier !== undefined ? t.identifier : 'mouse';
-    if (id !== joyId) continue;
-    let dx = t.clientX - joyCX, dy = t.clientY - joyCY;
-    const d = Math.hypot(dx, dy);
-    if (d > JOY_R) { dx = dx / d * JOY_R; dy = dy / d * JOY_R; }
-    stickEl.style.transform = `translate(${dx}px,${dy}px)`;
-    input.strafe = dx / JOY_R;
-    input.forward = -dy / JOY_R;
-    input.run = Math.hypot(dx, dy) > JOY_R * 0.86;
-  }
+  if (e.pointerId !== joyId) return;
+  e.preventDefault();
+  setJoy(e.clientX, e.clientY);
 }
-function joyEnd() {
-  if (joyId === null) return;
+function joyEnd(e) {
+  if (e.pointerId !== joyId) return;
   joyId = null;
-  joyEl.classList.remove('active');
-  joyEl.style.left = '';
-  joyEl.style.top = '';
-  joyEl.style.bottom = '';
+  touchIn.forward = 0; touchIn.strafe = 0; touchIn.run = false;
   stickEl.style.transform = 'translate(0,0)';
-  input.strafe = 0; input.forward = 0; input.run = false;
+  joyEl.classList.remove('active');
+  joyEl.style.left = ''; joyEl.style.top = ''; joyEl.style.bottom = '';
 }
-joyZone.addEventListener('touchstart', (e) => { e.preventDefault(); joyStart(e); }, { passive: false });
-joyZone.addEventListener('touchmove', (e) => { e.preventDefault(); joyMove(e); }, { passive: false });
-joyZone.addEventListener('touchend', (e) => { e.preventDefault(); joyEnd(); }, { passive: false });
-joyZone.addEventListener('touchcancel', joyEnd);
-joyZone.addEventListener('mousedown', (e) => { e.preventDefault(); joyStart(e); });
-addEventListener('mousemove', (e) => { if (joyId === 'mouse') joyMove(e); });
-addEventListener('mouseup', () => { if (joyId === 'mouse') joyEnd(); });
+joyZone.addEventListener('pointerdown', joyStart, { passive: false });
+joyZone.addEventListener('pointermove', joyMove, { passive: false });
+joyZone.addEventListener('pointerup', joyEnd);
+joyZone.addEventListener('pointercancel', joyEnd);
+joyZone.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 
-/* --- كاميرا بالسحب --- */
+/* --- كاميرا بالسحب (Pointer Events) --- */
 const camZone = document.getElementById('camZone');
-let camPointer = null, lastX = 0, lastY = 0;
+let camId = null, lastX = 0, lastY = 0;
 function camStart(e) {
-  const t = e.changedTouches ? e.changedTouches[0] : e;
-  camPointer = t.identifier !== undefined ? t.identifier : 'mouse';
-  lastX = t.clientX; lastY = t.clientY;
+  if (ui.busy) return;
+  e.preventDefault();
+  if (camZone.setPointerCapture) { try { camZone.setPointerCapture(e.pointerId); } catch (err) {} }
+  camId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
 }
 function camMove(e) {
-  if (camPointer === null) return;
-  const list = e.changedTouches || e.touches || [e];
-  for (const t of list) {
-    const id = t.identifier !== undefined ? t.identifier : 'mouse';
-    if (id !== camPointer) continue;
-    const dx = t.clientX - lastX, dy = t.clientY - lastY;
-    lastX = t.clientX; lastY = t.clientY;
-    const sens = ui.camSens || 1;
-    camYaw -= dx * 0.0052 * sens;
-    camPitch = THREE.MathUtils.clamp(camPitch + dy * 0.0042 * sens, 0.04, 1.15);
-  }
+  if (e.pointerId !== camId) return;
+  e.preventDefault();
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  const sens = ui.camSens || 1;
+  camYaw -= dx * 0.0052 * sens;
+  camPitch = Math.max(0.04, Math.min(1.15, camPitch + dy * 0.0042 * sens));
 }
-function camEnd() { camPointer = null; }
-camZone.addEventListener('touchstart', (e) => { e.preventDefault(); camStart(e); }, { passive: false });
-camZone.addEventListener('touchmove', (e) => { e.preventDefault(); camMove(e); }, { passive: false });
-camZone.addEventListener('touchend', camEnd);
-camZone.addEventListener('touchcancel', camEnd);
-camZone.addEventListener('mousedown', (e) => { e.preventDefault(); camStart(e); });
-addEventListener('mousemove', (e) => { if (camPointer === 'mouse') camMove(e); });
-addEventListener('mouseup', () => { if (camPointer === 'mouse') camEnd(); });
+function camEnd(e) { if (e.pointerId === camId) camId = null; }
+camZone.addEventListener('pointerdown', camStart, { passive: false });
+camZone.addEventListener('pointermove', camMove, { passive: false });
+camZone.addEventListener('pointerup', camEnd);
+camZone.addEventListener('pointercancel', camEnd);
 camZone.addEventListener('wheel', (e) => {
   e.preventDefault();
-  camDist = THREE.MathUtils.clamp(camDist + e.deltaY * 0.006, 4, 13);
+  camDist = Math.max(4, Math.min(13, camDist + e.deltaY * 0.006));
 }, { passive: false });
 
-/* --- أزرار --- */
-document.getElementById('btnJump').addEventListener('pointerdown', (e) => { e.preventDefault(); jumpQueued = true; });
-document.getElementById('btnRun').addEventListener('pointerdown', (e) => {
+/* --- أزرار الحركة البديلة (D-pad) + أزرار اللعب --- */
+function bindHold(el, on, off) {
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (ui.busy) return; el.classList.add('on'); on(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => el.addEventListener(ev, () => { el.classList.remove('on'); off(); }));
+}
+document.querySelectorAll('.dp').forEach((b) => {
+  const d = b.dataset.dir;
+  const set = (v) => {
+    if (d === 'f') touchIn.forward = v;
+    if (d === 'b') touchIn.forward = -v;
+    if (d === 'l') touchIn.strafe = -v;
+    if (d === 'r') touchIn.strafe = v;
+  };
+  bindHold(b, () => set(1), () => set(0));
+});
+document.getElementById('btnJump').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!ui.busy) jumpQueued = true; });
+const runBtn = document.getElementById('btnRun');
+runBtn.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  input.run = !input.run;
-  document.getElementById('btnRun').classList.toggle('on', input.run);
+  touchIn.run = !touchIn.run;
+  runBtn.classList.toggle('on', touchIn.run);
 });
 document.getElementById('btnInteract').addEventListener('pointerdown', (e) => { e.preventDefault(); interactQueued = true; });
 document.addEventListener('pointerdown', () => { sfx.init(); sfx.resume(); }, { once: true });
@@ -312,8 +325,9 @@ function frame(now) {
   last = now;
   elapsed += dt;
 
-  if (state.started && !ui.busy) {
+  if (state.started && !ui.busy && !state.paused) {
     readKeyboard();
+    combineInput();
     player.update(dt, input, camYaw, world.colliders);
     if (jumpQueued) {
       if (player.jump()) sfx.jump();
@@ -355,9 +369,62 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+
+/* ---------------- القائمة: خريطة / حقيبة / إنجازات ---------------- */
+const menuEl = document.getElementById('menu');
+function showTab(tab) {
+  document.querySelectorAll('.menu-tabs button').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+  const el = document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if (el) el.classList.remove('hidden');
+}
+function renderInv() {
+  const items = [
+    { i: '🗝', n: 'مفتاح الرون', got: state.phase >= 2 },
+    { i: '💎', n: 'جوهرة الكنز', got: state.phase >= 3 },
+    { i: '📜', n: 'خريطة العالم', got: true },
+    { i: '🛡', n: 'درع القواعد', got: state.phase >= 4 }
+  ];
+  const slots = [];
+  items.forEach((it) => slots.push(`<div class="slot ${it.got ? 'has' : ''}" title="${it.n}">${it.got ? it.i : '؟'}</div>`));
+  for (let i = slots.length; i < 10; i++) slots.push('<div class="slot"></div>');
+  document.getElementById('invSlots').innerHTML = slots.join('');
+}
+function renderAch() {
+  const list = [
+    { i: '🧭', n: 'المستكشف', d: 'دخلت عالم القلعة', got: state.started },
+    { i: '🔓', n: 'حلّال الألغاز', d: 'فتحت بوابة القلعة', got: state.phase >= 2 },
+    { i: '💎', n: 'صاحب الكنز', d: 'فتحت صندوق الكنز', got: state.phase >= 3 },
+    { i: '👑', n: 'بطل أنطونيوس', d: 'خلصت المنطقة الأولى', got: state.phase >= 4 }
+  ];
+  document.getElementById('achList').innerHTML = list.map((a) =>
+    `<div class="badge ${a.got ? 'got' : ''}"><span class="bi">${a.got ? a.i : '🔒'}</span><span><b>${a.n}</b><br><span style="opacity:.75;font-size:12px">${a.d}</span></span></div>`).join('');
+}
+function openMenu() {
+  renderInv(); renderAch();
+  menuEl.classList.remove('hidden');
+  state.paused = true;
+  showTab('map');
+}
+function closeMenu() {
+  menuEl.classList.add('hidden');
+  state.paused = false;
+  last = performance.now();
+}
+document.getElementById('btnMenu').addEventListener('click', () => { sfx.click(); openMenu(); });
+document.getElementById('btnCloseMenu').addEventListener('click', () => { sfx.click(); closeMenu(); });
+document.querySelectorAll('.close2').forEach((b) => b.addEventListener('click', () => { sfx.click(); closeMenu(); }));
+document.querySelectorAll('.menu-tabs button').forEach((b) => b.addEventListener('click', () => { sfx.click(); showTab(b.dataset.tab); }));
+
 /* ---------------- resize ---------------- */
+function checkOrientation() {
+  const portrait = window.innerHeight > window.innerWidth;
+  const hint = document.getElementById('rotateHint');
+  if (hint) hint.classList.toggle('hidden', !(portrait && isTouch));
+}
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
+  checkOrientation();
   renderer.setSize(w, h);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
   camera.aspect = w / h;
@@ -366,6 +433,7 @@ function onResize() {
 }
 addEventListener('resize', onResize);
 addEventListener('orientationchange', () => setTimeout(onResize, 250));
+setTimeout(checkOrientation, 400);
 
 /* ---------------- boot ---------------- */
 buildAll().then(() => {

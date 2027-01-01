@@ -390,22 +390,17 @@ function makeMountains(scene, rnd) {
     cone.rotation.y = rnd() * 3;
     g.add(cone);
   }
-  // أهرامات ساندستون حقيقية في الصحرا الغربية
-  const sand1 = new THREE.MeshStandardMaterial({ color: 0xe0c795, roughness: 0.95 });
-  const sand2 = new THREE.MeshStandardMaterial({ color: 0xd6bb85, roughness: 0.95 });
-  const sand3 = new THREE.MeshStandardMaterial({ color: 0xcdb27c, roughness: 0.95 });
-  [[-238, 46, 30, 38, sand1], [-272, 8, 24, 30, sand2], [-214, 96, 16, 20, sand3]].forEach(([x, z, rad, h, mat]) => {
+  // أهرامات ساندستون بعيدة على الأفق (مش على طريق اللاعب)
+  const sand1 = new THREE.MeshStandardMaterial({ color: 0xc9a878, roughness: 1 });
+  const sand2 = new THREE.MeshStandardMaterial({ color: 0xbf9d6d, roughness: 1 });
+  const sand3 = new THREE.MeshStandardMaterial({ color: 0xb59366, roughness: 1 });
+  [[-300, 70, 46, 58, sand1], [-360, -10, 38, 47, sand2], [-262, 150, 27, 33, sand3]].forEach(([x, z, rad, h, mat]) => {
     const pyr = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 4, 1), mat);
-    pyr.position.set(x, h / 2 - 4, z);
+    pyr.position.set(x, h / 2 - 8, z);
     pyr.rotation.y = Math.PI / 4;
     pyr.castShadow = false;
-    pyr.receiveShadow = true;
+    pyr.receiveShadow = false;
     g.add(pyr);
-    // وش مضيء خفيف على الضلع الشمالي
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.34, h * 0.34, 4, 1), sand1);
-    cap.position.set(x, h - 4 - h * 0.17, z);
-    cap.rotation.y = Math.PI / 4;
-    g.add(cap);
   });
   scene.add(g);
   return g;
@@ -890,7 +885,7 @@ export function buildWorld(scene, quality) {
   const rnd = mulberry32(20270101);
   const colliders = { boxes: [], circles: [] };
 
-  scene.fog = new THREE.Fog(0xd2e4fb, 60, quality.fogFar);
+  scene.fog = new THREE.Fog(0xd2e4fb, 110, Math.max(420, (quality.fogFar || 260) * 1.6));
   const sky = makeSky(scene);
   const clouds = makeClouds(scene, quality);
   makeTerrain(scene);

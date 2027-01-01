@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { resolveCollisions } from './world.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const MAT = {
   skin: new THREE.MeshStandardMaterial({ color: 0xe3b58c, roughness: 0.75 }),
@@ -31,6 +32,44 @@ export class Player {
     this.root.rotation.y = this.yaw;
     scene.add(this.root);
     this._build();
+    this._loadModel();
+  }
+
+  _loadModel() {
+    const loader = new GLTFLoader();
+    loader.load('./assets/soldier.glb', (gltf) => {
+      const model = gltf.scene;
+      const box = new THREE.Box3().setFromObject(model);
+      const h = box.max.y - box.min.y || 1;
+      model.scale.setScalar(2.05 / h);
+      box.setFromObject(model);
+      model.position.y = -box.min.y;
+      model.rotation.y = Math.PI;
+      model.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+          if (o.material) { o.material.envMapIntensity = 1.0; o.material.roughness = Math.min(1, (o.material.roughness ?? 0.8)); }
+        }
+      });
+      this.root.add(model);
+      this.model = model;
+      this.body.visible = false;
+      this.mixer = new THREE.AnimationMixer(model);
+      this.actions = {};
+      gltf.animations.forEach((c) => { this.actions[c.name] = this.mixer.clipAction(c); });
+      this.current = this.actions.Idle || null;
+      if (this.current) this.current.play();
+      this.modelReady = true;
+    }, undefined, (err) => { console.warn('soldier model failed, using built-in rig', err); });
+  }
+
+  _setAction(name) {
+    if (!this.actions || !this.actions[name] || this.current === this.actions[name]) return;
+    const next = this.actions[name];
+    if (this.current) this.current.fadeOut(0.22);
+    next.reset().fadeIn(0.22).play();
+    this.current = next;
   }
 
   _shadowBlob() {
@@ -215,6 +254,13 @@ export class Player {
     this.root.rotation.y = this.yaw;
 
     // أنيميشن
+    if (this.mixer) {
+      this.mixer.update(dt);
+      if (!this.grounded) this._setAction('Idle');
+      else if (this.speed > 4.2) this._setAction('Run');
+      else if (this.speed > 0.4) this._setAction('Walk');
+      else this._setAction('Idle');
+    }
     const running = this.speed > 4.2;
     const moving = this.speed > 0.35;
     if (moving && this.grounded) {
@@ -225,7 +271,9 @@ export class Player {
     }
     const amp = moving ? Math.min(1, this.speed / 6.2) * (running ? 1 : 0.62) : 0;
 
-    if (this.grounded) {
+    if (this.modelReady) {
+      // الموديل الحقيقي بيتحرك بالأنيميشن بتاعه
+    } else if (this.grounded) {
       const sw = Math.sin(this.phase);
       this.legs[0].hip.rotation.x = sw * amp * 0.95;
       this.legs[1].hip.rotation.x = -sw * amp * 0.95;

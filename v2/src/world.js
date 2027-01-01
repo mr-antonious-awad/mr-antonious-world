@@ -937,7 +937,7 @@ export function buildWorld(scene, quality) {
     let built = 0;
     AREA_DEFS.forEach(([key, ax, az, build]) => {
       if (areas[key]) return;
-      if (force || Math.hypot(x - ax, z - az) < 150) { areas[key] = build(); built++; }
+      if (force || Math.hypot(x - ax, z - az) < 70) { areas[key] = build(); built++; }
     });
     return built;
   }

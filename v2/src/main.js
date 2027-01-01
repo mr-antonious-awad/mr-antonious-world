@@ -640,6 +640,7 @@ function frame(now) {
   saveTimer += dt;
   if (saveTimer > 6) { saveTimer = 0; saveGame(); }
   villagerNodes.forEach((v) => { if (v.mixer) v.mixer.update(dt); });
+  if (world.ensureAreas) world.ensureAreas(player.pos.x, player.pos.z);
   if (world.animals) world.animals.update(dt, elapsed, player.pos);
   if (mountedHorse) {
     mountedHorse.group.position.set(player.pos.x, terrainHeight(player.pos.x, player.pos.z), player.pos.z);
@@ -660,6 +661,7 @@ function frame(now) {
     getMounted: () => (mountedHorse ? true : false),
     teleport: (x, z) => { player.pos.set(x, terrainHeight(x, z), z); player.vel.set(0, 0, 0); },
     setView: (yaw, pitch) => { camYaw = yaw; if (typeof pitch === 'number') camPitch = pitch; },
+    areas: () => (world.areas ? Object.keys(world.areas) : []),
     setCam: (d, pitch, yaw) => {
       if (typeof d === 'number') camDist = Math.max(2, Math.min(40, d));
       if (typeof pitch === 'number') camPitch = Math.max(0.02, Math.min(1.2, pitch));
@@ -789,6 +791,7 @@ function fastTravel(zone) {
   const t = TRAVEL[zone];
   if (!t) return;
   if (mountedHorse) mountedHorse = null;
+  if (world.ensureAreas) world.ensureAreas(t.x, t.z, true);
   const sp = safeSpot(t.x, t.z);
   player.pos.x = sp.x; player.pos.z = sp.z;
   player.pos.y = terrainHeight(sp.x, sp.z);

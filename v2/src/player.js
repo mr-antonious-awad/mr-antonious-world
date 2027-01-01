@@ -23,6 +23,7 @@ export class Player {
     this.yaw = Math.PI;
     this.grounded = true;
     this.radius = 0.45;
+    this.speedMul = 1;
     this.phase = 0;
     this.speed = 0;
     this.jumpHeld = false;
@@ -215,7 +216,7 @@ export class Player {
     const mag = Math.min(1, move.length());
     if (mag > 0.02) move.normalize();
 
-    const maxSpeed = (input.run ? 6.8 : 3.6) * mag;
+    const maxSpeed = (input.run ? 6.8 : 3.6) * mag * (this.speedMul || 1);
     const target = move.clone().multiplyScalar(maxSpeed);
     const accel = this.grounded ? 14 : 6;
     const k = 1 - Math.exp(-accel * dt);

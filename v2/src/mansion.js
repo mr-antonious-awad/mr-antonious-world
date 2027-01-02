@@ -54,6 +54,30 @@ function plasterTex() {
   }
   return tex(c, 4, 4);
 }
+function wallpaperTex() {
+  const c = cvs(256, 256), x = c.getContext('2d');
+  x.fillStyle = '#1d2b30'; x.fillRect(0, 0, 256, 256);
+  x.strokeStyle = 'rgba(201,162,74,.20)'; x.lineWidth = 1.6;
+  for (let gy = 0; gy < 2; gy++) for (let gx = 0; gx < 2; gx++) {
+    const ox = gx * 128, oy = gy * 128;
+    x.beginPath();
+    x.moveTo(ox + 64, oy + 12);
+    x.bezierCurveTo(ox + 118, oy + 40, ox + 118, oy + 88, ox + 64, oy + 116);
+    x.bezierCurveTo(ox + 10, oy + 88, ox + 10, oy + 40, ox + 64, oy + 12);
+    x.stroke();
+    x.beginPath(); x.arc(ox + 64, oy + 64, 14, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(ox + 64, oy + 30); x.lineTo(ox + 64, oy + 98); x.stroke();
+  }
+  return tex(c, 5, 3);
+}
+function glowSprite(color) {
+  const c = cvs(128, 128), x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+  g.addColorStop(0, color); g.addColorStop(0.35, color.replace('1)', '.45)')); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+}
 function carpetTex() {
   const c = cvs(256, 512), x = c.getContext('2d');
   x.fillStyle = '#6d1a1a'; x.fillRect(0, 0, 256, 512);
@@ -120,6 +144,8 @@ export function buildMansion(canvas) {
     wood: new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.72, metalness: 0.04, color: 0x8a6a4c }),
     woodDark: new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.65, metalness: 0.06, color: 0x5a4130 }),
     plaster: new THREE.MeshStandardMaterial({ map: plasterTex(), roughness: 0.95, metalness: 0 }),
+    wallpaper: new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.9, metalness: 0.02 }),
+    panel: new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.55, metalness: 0.05, color: 0x9a7147 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xd8b26a, roughness: 0.28, metalness: 0.95 }),
     stone: new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.7, metalness: 0.05 }),
     dark: new THREE.MeshStandardMaterial({ color: 0x0b0d12, roughness: 0.9 }),
@@ -160,6 +186,8 @@ export function buildMansion(canvas) {
   const steps = 14, rise = 0.28, run = 0.42, sw = 8.4;
   for (let i = 0; i < steps; i++) {
     box(sw, rise, run, M.stone, 0, rise / 2 + i * rise, backZ + 5.2 - i * run);
+    // نوزينج خشب + شفة
+    box(sw + 0.1, 0.06, run + 0.12, M.woodDark, 0, rise + i * rise + 0.03, backZ + 5.2 - i * run + 0.04, { cast: false });
   }
   // بسط الدرج (سجادة حمراء)
   for (let i = 0; i < steps; i++) {
@@ -207,15 +235,34 @@ export function buildMansion(canvas) {
     });
   });
 
+  /* ---------- لوحات حقيقية (Public Domain) ---------- */
+  const portraitTexures = [];
+  const pLoader = new THREE.TextureLoader();
+  for (let i = 0; i < 5; i++) {
+    const t = pLoader.load('../assets/case/portraits/p' + i + '.jpg');
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    portraitTexures.push(t);
+  }
+
   /* ---------- حوائط جانبية بخشب + بورتريهات + أبواب ---------- */
   [-1, 1].forEach((sx) => {
     const x = sx * HALL.hw;
-    // حيطة
+    // حيطة: ورق حائط فوق + بانوهات خشب تحت
     box(0.6, HALL.h, HALL.hd * 2, M.plaster, x + sx * 0.3, HALL.h / 2, 0, { cast: false });
-    // وزرة خشب
-    box(0.12, 3.0, HALL.hd * 2 - 0.2, M.wood, x - sx * 0.05, 1.5, 0, { cast: false });
-    // إطار علوي
-    box(0.2, 0.18, HALL.hd * 2 - 0.2, M.gold, x - sx * 0.06, 3.05, 0, { cast: false });
+    box(0.1, HALL.h - 3.2, HALL.hd * 2 - 0.2, M.wallpaper, x - sx * 0.03, 3.2 + (HALL.h - 3.2) / 2, 0, { cast: false });
+    // بانوهات خشب (وزرة)
+    box(0.14, 3.0, HALL.hd * 2 - 0.2, M.panel, x - sx * 0.05, 1.5, 0, { cast: false });
+    // عروق البانوهات
+    for (let pz = -13; pz <= 13; pz += 2.6) {
+      box(0.06, 2.6, 0.1, M.woodDark, x - sx * 0.12, 1.5, pz, { cast: false });
+    }
+    // سكرتير (بازة) + شريط الكرسي
+    box(0.24, 0.36, HALL.hd * 2 - 0.2, M.woodDark, x - sx * 0.08, 0.18, 0, { cast: false });
+    box(0.24, 0.12, HALL.hd * 2 - 0.2, M.woodDark, x - sx * 0.08, 3.06, 0, { cast: false });
+    // إطار دهبي فوق البانوهات
+    box(0.2, 0.08, HALL.hd * 2 - 0.2, M.gold, x - sx * 0.07, 3.15, 0, { cast: false });
+    // كرنيس
+    box(0.26, 0.24, HALL.hd * 2 - 0.2, M.plaster, x - sx * 0.07, HALL.h - 0.2, 0, { cast: false });
 
     // أبواب جانبية (مكتبة / دراسة)
     [6.0, -4.0].forEach((z, i) => {
@@ -223,8 +270,10 @@ export function buildMansion(canvas) {
       const door = box(0.16, 3.8, 2.1, M.wood, x - sx * 0.16, 1.9, z, { cast: false });
       const handle = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), M.gold);
       handle.position.set(x - sx * 0.28, 1.95, z + 0.7); scene.add(handle);
-      // عتبة دهبية
-      box(0.3, 0.12, 2.7, M.gold, x - sx * 0.04, 4.22, z, { cast: false });
+      // عتبة دهبية + كواسر
+      box(0.34, 0.14, 2.9, M.gold, x - sx * 0.05, 4.25, z, { cast: false });
+      box(0.3, 4.3, 0.16, M.woodDark, x - sx * 0.05, 2.15, z + 1.28, { cast: false });
+      box(0.3, 4.3, 0.16, M.woodDark, x - sx * 0.05, 2.15, z - 1.28, { cast: false });
     });
 
     // بانوهات بارزة
@@ -240,11 +289,18 @@ export function buildMansion(canvas) {
     [[9.2, 2.4], [0.5, 2.4], [-9.0, 2.4]].forEach(([z, y], i) => {
       const w = 1.9, h = 2.4;
       const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({ map: portraitTex(i + sx), roughness: 0.85 }));
+        new THREE.MeshStandardMaterial({ map: portraitTexures[(i + (sx > 0 ? 3 : 0)) % portraitTexures.length], roughness: 0.82, metalness: 0.02 }));
       art.position.set(x - sx * 0.20, y, z); art.rotation.y = -sx * Math.PI / 2;
       scene.add(art);
-      const fr = new THREE.Mesh(new THREE.BoxGeometry(0.12, h + 0.28, w + 0.28), M.gold);
-      fr.position.set(x - sx * 0.05, y, z); scene.add(fr);
+      const fw = 0.16, ft = 0.13;
+      [[0, (h + fw) / 2, w + fw], [0, -(h + fw) / 2, w + fw]].forEach(([dx, dy, len]) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(ft, fw, len), M.gold);
+        bar.position.set(x - sx * 0.05, y + dy, z); scene.add(bar);
+      });
+      [[-(w + fw) / 2, 0, h + fw], [(w + fw) / 2, 0, h + fw]].forEach(([dz, dy, len]) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(ft, len, fw), M.gold);
+        bar.position.set(x - sx * 0.05, y, z + dz); scene.add(bar);
+      });
     });
   });
 
@@ -293,6 +349,8 @@ export function buildMansion(canvas) {
     arm.position.set(Math.cos(a) * r, (i % 2 ? -2.75 : -2.3), Math.sin(a) * r);
     chand.add(arm);
   }
+  const chGlow = glowSprite('rgba(255,200,130,1)');
+  chGlow.scale.set(5.5, 5.5, 1); chGlow.position.set(0, -2.4, 0); chand.add(chGlow);
   scene.add(chand);
 
   /* ---------- لمبات حيطة ---------- */
@@ -303,6 +361,8 @@ export function buildMansion(canvas) {
     plate.position.set(sx * (HALL.hw - 0.12), 4.0, z); g.add(plate);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), sconceMat);
     bulb.position.set(sx * (HALL.hw - 0.3), 4.05, z); g.add(bulb);
+    const gl = glowSprite('rgba(255,170,90,1)');
+    gl.scale.set(2.2, 2.2, 1); gl.position.copy(bulb.position); g.add(gl);
     scene.add(g);
   });
 
@@ -327,11 +387,11 @@ export function buildMansion(canvas) {
   });
 
   /* ---------- إضاءة ---------- */
-  scene.add(new THREE.AmbientLight(0x3b4a68, 1.15));
+  scene.add(new THREE.AmbientLight(0x2f3c58, 0.95));
   const hemi = new THREE.HemisphereLight(0x4a6296, 0x241a12, 0.95);
   scene.add(hemi);
 
-  const moon = new THREE.DirectionalLight(0xa8c4ff, 1.5);
+  const moon = new THREE.DirectionalLight(0x9ab8ff, 1.9);
   moon.position.set(-8, 16, -20);
   moon.target.position.set(0, 2, -6);
   moon.castShadow = true;
@@ -343,7 +403,7 @@ export function buildMansion(canvas) {
   moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.04;
   scene.add(moon); scene.add(moon.target);
 
-  const chLight = new THREE.PointLight(0xffc98a, 55, 42, 2);
+  const chLight = new THREE.PointLight(0xffbe7a, 72, 46, 2);
   chLight.position.set(0, HALL.h - 4.6, 1.0);
   scene.add(chLight);
   const chLight2 = new THREE.PointLight(0xffd9a8, 18, 20, 2);
@@ -351,7 +411,7 @@ export function buildMansion(canvas) {
   scene.add(chLight2);
 
   [[-1, 4.2], [1, 4.2], [-1, -1.2], [1, -1.2]].forEach(([sx, z]) => {
-    const p = new THREE.PointLight(0xffa860, 16, 15, 2);
+    const p = new THREE.PointLight(0xff9c4e, 20, 16, 2);
     p.position.set(sx * (HALL.hw - 0.5), 4.0, z);
     scene.add(p);
   });

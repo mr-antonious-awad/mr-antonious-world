@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05070f" />
+<title>MYSTERY CASE — القصر · بهو الدخول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#05070f;overflow:hidden}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;inset:0;pointer-events:none;font-family:'Cairo',system-ui,sans-serif}
+  .top{position:absolute;top:10px;right:12px;left:12px;display:flex;align-items:center;gap:10px}
+  .badge{pointer-events:auto;display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(20,32,54,.92),rgba(6,12,24,.92));border:1px solid rgba(216,178,106,.55);
+    color:#fde798;font:800 12.5px/1 'Cairo',sans-serif;letter-spacing:.02em}
+  .badge b{font-family:'Cinzel',serif;letter-spacing:.1em;color:#fff2c6}
+  .spacer{flex:1}
+  .back{pointer-events:auto;text-decoration:none;color:#fde798;font:800 12.5px/1 'Cairo',sans-serif;
+    padding:8px 13px;border-radius:999px;background:linear-gradient(180deg,rgba(20,32,54,.92),rgba(6,12,24,.92));
+    border:1px solid rgba(216,178,106,.55)}
+  .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#cfe0ff;font-size:12px;opacity:.8}
+  #load{position:fixed;inset:0;display:grid;place-items:center;background:#05070f;color:#fde798;
+    font:800 14px/1.6 'Cairo',sans-serif;z-index:9;text-align:center}
+  #load .bar{width:180px;height:5px;border-radius:9px;background:#101a2c;margin-top:12px;overflow:hidden}
+  #load .bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,#a9743c,#fde798);animation:ld 1.1s infinite}
+  @keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="load"><div>بندخل القصر…<div class="bar"><i></i></div></div></div>
+<div class="hud">
+  <div class="top">
+    <div class="badge"><b>MYSTERY CASE</b> · القصر · بهو الدخول</div>
+    <div class="spacer"></div>
+    <a class="back" href="./index.html">رجوع</a>
+  </div>
+  <div class="hint">اسحب بصباعك للكاميرا · WASD أو الأسهم للحركة</div>
+</div>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three.module.min.js", "three/addons/": "../vendor/addons/" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { buildMansion, loadDetective } from '../src/mansion.js';
+
+const canvas = document.getElementById('scene');
+const ctx = buildMansion(canvas);
+const { scene, camera, renderer } = ctx;
+
+let det = null;
+try {
+  det = await loadDetective(scene, '../assets/detective-human.glb');
+  det.group.position.set(0, 0, 3.5);
+  det.group.rotation.y = Math.PI;
+  window.__det = det;
+} catch (e) {
+  console.error('character failed', e);
+}
+
+/* ---------- كاميرا تالتة الشخص ---------- */
+const cam = { yaw: 0, pitch: 0.22, dist: 4.6, tx: 0, ty: 1.55, tz: 3.5 };
+let px = 0, pz = 3.5, moving = false;
+
+function applyCam() {
+  const cx = cam.tx + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+  const cz = cam.tz + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist;
+  const cy = cam.ty + Math.sin(cam.pitch) * cam.dist;
+  camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.22);
+  camera.lookAt(cam.tx, cam.ty, cam.tz);
+}
+camera.position.set(0, 3.2, 9.5);
+
+const keys = {};
+addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
+addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  cam.yaw -= (e.clientX - drag.x) * 0.006;
+  cam.pitch = Math.max(-0.15, Math.min(0.7, cam.pitch + (e.clientY - drag.y) * 0.004));
+  drag = { x: e.clientX, y: e.clientY };
+});
+
+const clock = new THREE.Clock();
+function loop() {
+  const dt = Math.min(0.05, clock.getDelta());
+  let mx = 0, mz = 0;
+  if (keys['w'] || keys['arrowup']) mz -= 1;
+  if (keys['s'] || keys['arrowdown']) mz += 1;
+  if (keys['a'] || keys['arrowleft']) mx -= 1;
+  if (keys['d'] || keys['arrowright']) mx += 1;
+  const len = Math.hypot(mx, mz);
+  if (len > 0) {
+    mx /= len; mz /= len;
+    const sp = 2.6 * dt;
+    const nx = Math.max(-9.6, Math.min(9.6, px + mx * sp));
+    const nz = Math.max(-8.5, Math.min(13.6, pz + mz * sp));
+    px = nx; pz = nz;
+    const ang = Math.atan2(mx, mz) + Math.PI;
+    if (det) det.group.rotation.y += ((ang - det.group.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * 0.2;
+    moving = true;
+  } else moving = false;
+  if (det) {
+    det.group.position.x += (px - det.group.position.x) * 0.35;
+    det.group.position.z += (pz - det.group.position.z) * 0.35;
+    det.setState(moving ? 'walk' : 'idle');
+    det.mixer.update(dt);
+  }
+  cam.tx += (px - cam.tx) * 0.12;
+  cam.tz += (pz - cam.tz) * 0.12;
+  cam.ty = 1.55;
+  applyCam();
+  requestAnimationFrame(loop);
+}
+loop();
+document.getElementById('load').remove();
+window.__mcReady = true;
+window.__mc = { cam, setCam: (o) => Object.assign(cam, o), teleport: (x, z) => { px = x; pz = z; if (det) det.group.position.set(x, 0, z); } };
+</script>
+</body>
+</html>

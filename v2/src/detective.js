@@ -76,7 +76,7 @@ export function dressDetective(model) {
   const hx = hp.x, hy = hp.y, hz = hp.z;
 
   // بالطو طويل بكسرة قماش + ياقة
-  const hemR = H * 0.215, waistR = H * 0.115, chestR = H * 0.140;
+  const hemR = H * 0.168, waistR = H * 0.112, chestR = H * 0.136;
   const coatPts = [
     [hemR * 0.90, y0 + H * 0.030],
     [hemR, y0 + H * 0.070],
@@ -108,8 +108,8 @@ export function dressDetective(model) {
   // أكمام
   const sleeve = (sx) => {
     const g = clothShell([
-      [H * 0.052, H * 0.030], [H * 0.060, -H * 0.045], [H * 0.074, -H * 0.130],
-      [H * 0.088, -H * 0.215], [H * 0.096, -H * 0.285]
+      [H * 0.050, H * 0.030], [H * 0.056, -H * 0.045], [H * 0.066, -H * 0.130],
+      [H * 0.080, -H * 0.215], [H * 0.086, -H * 0.285]
     ], { folds: 0.07, foldN: 9, seg: 20, zScale: 0.92 });
     const m = mesh(g, COAT);
     m.position.set(sx * chestR * 0.94, y0 + H * 0.730, 0);

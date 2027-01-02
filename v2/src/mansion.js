@@ -220,7 +220,7 @@ export function buildMansion(canvas) {
       const w = 1.9, h = 2.4;
       const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
         new THREE.MeshStandardMaterial({ map: portraitTex(i + sx), roughness: 0.85 }));
-      art.position.set(x - sx * 0.12, y, z); art.rotation.y = -sx * Math.PI / 2;
+      art.position.set(x - sx * 0.20, y, z); art.rotation.y = -sx * Math.PI / 2;
       scene.add(art);
       const fr = new THREE.Mesh(new THREE.BoxGeometry(0.12, h + 0.28, w + 0.28), M.gold);
       fr.position.set(x - sx * 0.05, y, z); scene.add(fr);
@@ -249,7 +249,7 @@ export function buildMansion(canvas) {
 
   /* ---------- نجفة ---------- */
   const chand = new THREE.Group();
-  chand.position.set(0, HALL.h - 0.4, 1.0);
+  chand.position.set(0, HALL.h - 1.9, 1.0);
   const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6), M.gold);
   chain.position.y = -1.2; chand.add(chain);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 8, 28), M.gold);
@@ -298,10 +298,10 @@ export function buildMansion(canvas) {
   scene.add(moon); scene.add(moon.target);
 
   const chLight = new THREE.PointLight(0xffc98a, 55, 42, 2);
-  chLight.position.set(0, HALL.h - 2.9, 1.0);
+  chLight.position.set(0, HALL.h - 4.2, 1.0);
   scene.add(chLight);
   const chLight2 = new THREE.PointLight(0xffd9a8, 18, 20, 2);
-  chLight2.position.set(0, HALL.h - 3.4, 1.0);
+  chLight2.position.set(0, HALL.h - 4.6, 1.0);
   scene.add(chLight2);
 
   [[-1, 4.2], [1, 4.2], [-1, -1.2], [1, -1.2]].forEach(([sx, z]) => {
@@ -396,14 +396,14 @@ export async function loadDetective(scene, url) {
   });
 
   const hemY = H * 0.30, waistY = H * 0.58, chestY = H * 0.76;
-  const hemR = H * 0.125, waistR = H * 0.108, chestR = H * 0.120;
+  const hemR = H * 0.142, waistR = H * 0.118, chestR = H * 0.136;
 
   // جسم البالطو: مخروط مقطوع
   const coatGeo = new THREE.CylinderGeometry(chestR, hemR, chestY - hemY + H * 0.03, 20, 1, true);
   const coat = new THREE.Mesh(coatGeo, COAT);
   coat.position.y = (chestY + hemY) / 2;
   coat.castShadow = true; coat.receiveShadow = true;
-  coat.scale.z = 0.72;
+  coat.scale.z = 0.80;
   group.add(coat);
 
   // كتفين
@@ -446,11 +446,11 @@ export async function loadDetective(scene, url) {
   }
 
   // برنيطة
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.082, H * 0.082, H * 0.008, 28), HAT);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.105, H * 0.105, H * 0.009, 28), HAT);
   brim.position.y = headY + H * 0.030; brim.castShadow = true; group.add(brim);
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.056, H * 0.062, H * 0.058, 24), HAT);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.068, H * 0.076, H * 0.070, 24), HAT);
   crown.position.y = headY + H * 0.060; crown.castShadow = true; group.add(crown);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.060, H * 0.060, H * 0.012, 24), GOLD);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.073, H * 0.073, H * 0.013, 24), GOLD);
   band.position.y = headY + H * 0.036; group.add(band);
 
   group.scale.setScalar(1.0);

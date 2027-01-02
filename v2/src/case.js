@@ -98,6 +98,17 @@ const STYLE = `
 .mc-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,rgba(212,175,55,.16),transparent);border-bottom:1px solid rgba(212,175,55,.22)}
 .mc-head h2{margin:0;font-size:17px;color:#ffd76a;letter-spacing:.3px}
 .mc-head .mc-sub{font-size:12px;opacity:.75}
+.mc-head>div{min-width:0}
+@media (max-height:430px){
+  .mc-head{padding:6px 10px;gap:8px}
+  .mc-head h2{font-size:14px}
+  .mc-head .mc-sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-x{width:28px;height:28px;font-size:14px}
+  .mc-tabs{padding:6px 10px 0;gap:5px}
+  .mc-tabs button{padding:5px 9px;font-size:12px}
+  .mc-body{padding:8px 10px 12px}
+  .mc-row{padding:7px 9px;margin-bottom:6px}
+}
 .mc-x{margin-inline-start:auto;background:transparent;border:1px solid rgba(212,175,55,.4);color:#ffd76a;border-radius:10px;width:34px;height:34px;font-size:16px}
 .mc-tabs{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}
 .mc-tabs button{background:#111c36;border:1px solid rgba(255,255,255,.08);color:#cfc7b2;padding:7px 12px;border-radius:10px;font:600 13px/1 "Cairo",system-ui,sans-serif}

@@ -22,6 +22,7 @@
     padding:8px 13px;border-radius:999px;background:linear-gradient(180deg,rgba(20,32,54,.92),rgba(6,12,24,.92));
     border:1px solid rgba(216,178,106,.55)}
   .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#cfe0ff;font-size:12px;opacity:.8}
+  #vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(120% 95% at 50% 45%, rgba(0,0,0,0) 38%, rgba(0,0,0,.35) 72%, rgba(0,0,0,.72) 100%)}
   #load{position:fixed;inset:0;display:grid;place-items:center;background:#05070f;color:#fde798;
     font:800 14px/1.6 'Cairo',sans-serif;z-index:9;text-align:center}
   #load .bar{width:180px;height:5px;border-radius:9px;background:#101a2c;margin-top:12px;overflow:hidden}
@@ -32,6 +33,7 @@
 <body>
 <canvas id="scene"></canvas>
 <div id="load"><div>بندخل القصر…<div class="bar"><i></i></div></div></div>
+<div id="vig"></div>
 <div class="hud">
   <div class="top">
     <div class="badge"><b>MYSTERY CASE</b> · القصر · بهو الدخول</div>

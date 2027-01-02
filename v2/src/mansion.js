@@ -383,6 +383,10 @@ export async function loadDetective(scene, url) {
   const GOLD = new THREE.MeshStandardMaterial({ color: 0xd8b26a, roughness: 0.3, metalness: 0.9 });
   const HAT = new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: 0.85 });
 
+  model.traverse((o) => {
+    if (o.isMesh && /pack|bag|pouch|gear|vest|strap/i.test(o.name || '')) o.visible = false;
+  });
+
   const group = new THREE.Group();
   group.add(model);
 
@@ -395,8 +399,8 @@ export async function loadDetective(scene, url) {
     }
   });
 
-  const hemY = H * 0.30, waistY = H * 0.58, chestY = H * 0.76;
-  const hemR = H * 0.142, waistR = H * 0.118, chestR = H * 0.136;
+  const hemY = H * 0.21, waistY = H * 0.58, chestY = H * 0.76;
+  const hemR = H * 0.150, waistR = H * 0.120, chestR = H * 0.138;
 
   // جسم البالطو: مخروط مقطوع
   const coatGeo = new THREE.CylinderGeometry(chestR, hemR, chestY - hemY + H * 0.03, 20, 1, true);

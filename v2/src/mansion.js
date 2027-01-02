@@ -92,11 +92,11 @@ export function buildMansion(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.28;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0a0e18, 0.021);
+  scene.fog = new THREE.FogExp2(0x0c1220, 0.014);
 
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 220);
   camera.position.set(0, 2.35, 13.5);
@@ -243,6 +243,10 @@ export function buildMansion(canvas) {
     hb.position.set(sx * 6.2, 7.4, winZ + 0.32); scene.add(hb);
   });
 
+  const stairLight = new THREE.PointLight(0xffcf9a, 26, 24, 2);
+  stairLight.position.set(0, 6.2, backZ + 6.5);
+  scene.add(stairLight);
+
   /* ---------- نجفة ---------- */
   const chand = new THREE.Group();
   chand.position.set(0, HALL.h - 0.4, 1.0);
@@ -277,8 +281,8 @@ export function buildMansion(canvas) {
   });
 
   /* ---------- إضاءة ---------- */
-  scene.add(new THREE.AmbientLight(0x24304a, 0.55));
-  const hemi = new THREE.HemisphereLight(0x3a5385, 0x140f0c, 0.55);
+  scene.add(new THREE.AmbientLight(0x3b4a68, 1.15));
+  const hemi = new THREE.HemisphereLight(0x4a6296, 0x241a12, 0.95);
   scene.add(hemi);
 
   const moon = new THREE.DirectionalLight(0xa8c4ff, 1.5);
@@ -293,21 +297,21 @@ export function buildMansion(canvas) {
   moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.04;
   scene.add(moon); scene.add(moon.target);
 
-  const chLight = new THREE.PointLight(0xffc98a, 26, 26, 2);
+  const chLight = new THREE.PointLight(0xffc98a, 55, 42, 2);
   chLight.position.set(0, HALL.h - 2.9, 1.0);
   scene.add(chLight);
-  const chLight2 = new THREE.PointLight(0xffd9a8, 8, 12, 2);
+  const chLight2 = new THREE.PointLight(0xffd9a8, 18, 20, 2);
   chLight2.position.set(0, HALL.h - 3.4, 1.0);
   scene.add(chLight2);
 
   [[-1, 4.2], [1, 4.2], [-1, -1.2], [1, -1.2]].forEach(([sx, z]) => {
-    const p = new THREE.PointLight(0xffa860, 7, 11, 2);
+    const p = new THREE.PointLight(0xffa860, 16, 15, 2);
     p.position.set(sx * (HALL.hw - 0.5), 4.0, z);
     scene.add(p);
   });
 
   // ضوء دافي من عند الباب الرئيسي (فانوس برة)
-  const doorGlow = new THREE.PointLight(0xffb570, 9, 14, 2);
+  const doorGlow = new THREE.PointLight(0xffb570, 20, 20, 2);
   doorGlow.position.set(0, 3.2, HALL.hd - 1.2);
   scene.add(doorGlow);
 
@@ -391,42 +395,42 @@ export async function loadDetective(scene, url) {
     }
   });
 
-  const hemY = H * 0.34, waistY = H * 0.60, chestY = H * 0.74;
-  const hemR = H * 0.185, waistR = H * 0.155, chestR = H * 0.175;
+  const hemY = H * 0.30, waistY = H * 0.58, chestY = H * 0.76;
+  const hemR = H * 0.125, waistR = H * 0.108, chestR = H * 0.120;
 
   // جسم البالطو: مخروط مقطوع
-  const coatGeo = new THREE.CylinderGeometry(chestR, hemR, chestY - hemY + H * 0.06, 20, 1, true);
+  const coatGeo = new THREE.CylinderGeometry(chestR, hemR, chestY - hemY + H * 0.03, 20, 1, true);
   const coat = new THREE.Mesh(coatGeo, COAT);
   coat.position.y = (chestY + hemY) / 2;
   coat.castShadow = true; coat.receiveShadow = true;
-  coat.scale.z = 0.78;
+  coat.scale.z = 0.72;
   group.add(coat);
 
   // كتفين
   [-1, 1].forEach((sx) => {
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(H * 0.055, 14, 12), COAT);
-    sh.position.set(sx * chestR * 0.72, chestY + H * 0.01, 0);
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(H * 0.040, 14, 12), COAT);
+    sh.position.set(sx * chestR * 0.78, chestY + H * 0.005, 0);
     sh.scale.set(1.15, 0.85, 1);
     sh.castShadow = true; group.add(sh);
   });
 
   // أكمام
   [-1, 1].forEach((sx) => {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.052, H * 0.062, H * 0.34, 12), COAT);
-    arm.position.set(sx * (chestR * 0.86), chestY - H * 0.14, 0);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.036, H * 0.044, H * 0.36, 12), COAT);
+    arm.position.set(sx * (chestR * 0.94), chestY - H * 0.16, 0);
     arm.rotation.z = sx * 0.10;
     arm.castShadow = true; group.add(arm);
   });
 
   // حزام
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(waistR * 1.02, H * 0.016, 8, 24), COAT_D);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(waistR * 1.05, H * 0.014, 8, 24), COAT_D);
   belt.rotation.x = Math.PI / 2; belt.position.y = waistY; belt.scale.z = 0.82;
   group.add(belt);
   const buckle = new THREE.Mesh(new THREE.BoxGeometry(H * 0.032, H * 0.026, H * 0.01), GOLD);
   buckle.position.set(0, waistY, waistR * 0.80); group.add(buckle);
 
   // ياقة + لفاتين
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(H * 0.062, H * 0.014, 8, 20), COAT_D);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(H * 0.045, H * 0.012, 8, 20), COAT_D);
   collar.rotation.x = Math.PI / 2; collar.position.y = chestY + H * 0.055; group.add(collar);
   [-1, 1].forEach((sx) => {
     const lap = new THREE.Mesh(new THREE.BoxGeometry(H * 0.03, H * 0.075, H * 0.008), COAT_D);
@@ -442,12 +446,12 @@ export async function loadDetective(scene, url) {
   }
 
   // برنيطة
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.125, H * 0.125, H * 0.010, 28), HAT);
-  brim.position.y = headY + H * 0.055; brim.castShadow = true; group.add(brim);
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.088, H * 0.098, H * 0.085, 24), HAT);
-  crown.position.y = headY + H * 0.098; crown.castShadow = true; group.add(crown);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.093, H * 0.093, H * 0.016, 24), GOLD);
-  band.position.y = headY + H * 0.066; group.add(band);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.082, H * 0.082, H * 0.008, 28), HAT);
+  brim.position.y = headY + H * 0.030; brim.castShadow = true; group.add(brim);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.056, H * 0.062, H * 0.058, 24), HAT);
+  crown.position.y = headY + H * 0.060; crown.castShadow = true; group.add(crown);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(H * 0.060, H * 0.060, H * 0.012, 24), GOLD);
+  band.position.y = headY + H * 0.036; group.add(band);
 
   group.scale.setScalar(1.0);
   scene.add(group);

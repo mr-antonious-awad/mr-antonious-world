@@ -54,7 +54,7 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
 .lock svg{width:14px;height:14px;fill:#fde798}
 .tabbar .i svg{width:21px;height:21px;fill:currentColor}
 .spacer{flex:1}
-.chip{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-weight:700;font-size:12.5px;
+.chip{display:flex;align-items:center;gap:6px;direction:ltr;unicode-bidi:isolate;padding:5px 11px;border-radius:999px;font-weight:700;font-size:12.5px;
   background:linear-gradient(180deg,#1a2c4b,#0b1729);border:1px solid rgba(185,143,78,.6);color:#ffe6b8;white-space:nowrap}
 .chip b{color:#fde798}
 
@@ -71,14 +71,14 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
   content:'';position:absolute;inset:4px;border-radius:12px;pointer-events:none;
   border:1px solid rgba(229,186,116,.22);
 }
-.tab{
+.tab{unicode-bidi:isolate;
   position:absolute;top:0;right:0;z-index:3;padding:5px 14px 6px;border-bottom-left-radius:12px;
   font-weight:900;font-size:12px;letter-spacing:.02em;color:#2a1a06;
   background:linear-gradient(180deg,#ffeeb8,#e5ba74 55%,#b98f4e);
   box-shadow:0 4px 12px rgba(0,0,0,.45), inset 0 -1px 0 rgba(0,0,0,.18);
   font-family:'Cairo',sans-serif;
 }
-.tab.en{font-family:'Cinzel',Georgia,serif;letter-spacing:.06em}
+.tab.en{direction:ltr;unicode-bidi:isolate;font-family:'Cinzel',Georgia,serif;letter-spacing:.06em}
 
 /* ============ الغلاف ============ */
 .hero{
@@ -96,22 +96,22 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
     linear-gradient(180deg, rgba(2,9,22,.55) 0%, rgba(2,9,22,.15) 35%, rgba(2,9,22,.9) 100%);
 }
 .hero .inner{position:relative;z-index:2;text-align:center;padding:18px 14px 16px;width:100%}
-.kicker{font-family:'Cinzel',Georgia,serif;font-size:11.5px;letter-spacing:.28em;color:#cfe0ff;opacity:.92;margin-bottom:4px}
-.title{
+.kicker{direction:ltr;unicode-bidi:isolate;font-family:'Cinzel',Georgia,serif;font-size:11.5px;letter-spacing:.28em;color:#cfe0ff;opacity:.92;margin-bottom:4px}
+.title{direction:ltr;unicode-bidi:isolate;
   font-family:'Cinzel',Georgia,serif;font-weight:900;line-height:.96;margin:0;
   font-size:clamp(30px,8.4vw,54px);letter-spacing:.02em;
   background:linear-gradient(180deg,#fffbe6 0%,#fde798 30%,#e5ba74 55%,#a9743c 78%,#f0d190 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(229,186,116,.35));
 }
-.ribbon{
+.ribbon{direction:ltr;unicode-bidi:isolate;
   display:inline-block;margin:8px 0 6px;padding:5px 26px;position:relative;
   font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(9px,2.6vw,12.5px);letter-spacing:.18em;color:#241503;
   background:linear-gradient(180deg,#ffeeb8,#e5ba74 60%,#b98f4e);
   clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);
   box-shadow:0 4px 14px rgba(0,0,0,.5);
 }
-.hero .tag{font-size:12px;color:#dfe9ff;opacity:.9}
+.hero .tag{direction:ltr;unicode-bidi:isolate;font-size:12px;color:#dfe9ff;opacity:.9}
 .hero .tag i{color:#fde798;font-style:normal;font-weight:700}
 .crown{width:34px;height:34px;margin:0 auto 2px;display:block;filter:drop-shadow(0 0 10px rgba(253,231,152,.55))}
 
@@ -138,14 +138,17 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
   border:2px solid #e5ba74;box-shadow:0 0 0 3px rgba(229,186,116,.18), 0 6px 16px rgba(0,0,0,.5);
 }
 .sinfo{flex:1;min-width:0}
-.sinfo .lab{font-size:10.5px;letter-spacing:.16em;color:#9fb4d6;font-weight:700;text-transform:uppercase}
-.sinfo .lvl{font-size:15px;font-weight:900;color:#ffeec2;display:flex;align-items:center;gap:8px}
-.sinfo .lvl span{font-size:11px;color:#9fb4d6;font-weight:700}
+.sinfo .lab{font-size:10.5px;letter-spacing:.16em;color:#9fb4d6;font-weight:700;text-transform:uppercase;direction:ltr;text-align:right}
+.sinfo .lvl{font-size:16px;font-weight:900;color:#ffeec2;display:flex;align-items:center;gap:7px}
+.sinfo .lvl .en-lab{font-size:11px;letter-spacing:.14em;color:#9fb4d6;font-weight:800}
+.sinfo .lvl-next{font-size:10px;letter-spacing:.1em;color:#9fb4d6;font-weight:800;margin-top:2px}
+
 .xp{height:9px;border-radius:999px;background:#06101f;border:1px solid rgba(185,143,78,.4);margin-top:6px;overflow:hidden}
 .xp i{display:block;height:100%;width:0;border-radius:999px;
   background:linear-gradient(90deg,#a9743c,#e5ba74 45%,#fde798);box-shadow:0 0 12px rgba(253,231,152,.55);
   transition:width .5s ease}
 .xpmeta{display:flex;justify-content:space-between;font-size:10.5px;color:#9fb4d6;margin-top:4px;font-weight:700}
+.xpmeta span{unicode-bidi:isolate}
 
 /* ============ أزرار ============ */
 .btn{
@@ -175,7 +178,7 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
 .tile:active{transform:scale(.97);border-color:rgba(253,231,152,.8)}
 .tile .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;
   background:linear-gradient(180deg,#f3d089,#b98f4e);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px rgba(0,0,0,.45)}
-.tile .tl{font-size:11px;font-weight:800;color:#ffe6b8;text-align:center;line-height:1.25}
+.tile .tl{direction:rtl;unicode-bidi:isolate;font-size:11px;font-weight:800;color:#ffe6b8;text-align:center;line-height:1.25}
 
 /* ============ اختيار القضية ============ */
 .cases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -194,9 +197,9 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
 .case.a4 .art{background:radial-gradient(circle at 50% 120%,#5a3a1f,#0a1420 70%)}
 .case .art::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 40%,rgba(3,10,22,.95))}
 .case .body{padding:8px 9px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
-.case .num{font-size:10px;font-weight:900;letter-spacing:.14em;color:#9fb4d6}
-.case .nm{font-size:13px;font-weight:900;color:#ffeec2;line-height:1.2;font-family:'Cinzel',Georgia,serif;letter-spacing:.01em}
-.case .nm small{display:block;font-family:'Cairo',sans-serif;font-size:10.5px;color:#c8d7ef;font-weight:700;margin-top:2px}
+.case .num{direction:ltr;unicode-bidi:isolate;font-size:10px;font-weight:900;letter-spacing:.14em;color:#9fb4d6}
+.case .nm{direction:ltr;unicode-bidi:isolate;font-size:13px;font-weight:900;color:#ffeec2;line-height:1.2;font-family:'Cinzel',Georgia,serif;letter-spacing:.01em}
+.case .nm small{direction:rtl;unicode-bidi:isolate;display:block;font-family:'Cairo',sans-serif;font-size:10.5px;color:#c8d7ef;font-weight:700;margin-top:2px}
 .stars{color:#fde798;font-size:12px;letter-spacing:2px}
 .lock{position:absolute;z-index:3;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   background:rgba(3,10,22,.8);border:1px solid rgba(185,143,78,.6);font-size:13px}
@@ -236,10 +239,20 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
 .tabbar button.on{color:#fde798}
 .tabbar button.on .i{filter:drop-shadow(0 0 8px rgba(253,231,152,.6))}
 
+.activity{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+@media (max-width:620px){.activity{grid-template-columns:repeat(2,1fr)}}
+.act{padding:9px 10px;border-radius:12px;background:linear-gradient(180deg,rgba(26,46,78,.85),rgba(7,17,33,.95));border:1px solid rgba(185,143,78,.35)}
+.act .k{font-size:10.5px;color:#9fb4d6;font-weight:700}
+.act .v{font-size:15px;font-weight:900;color:#fde798;direction:ltr;unicode-bidi:isolate}
+.act .v b{color:#fff3c9}
+.actline{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.6;color:#e7dcc4;
+  background:rgba(8,20,38,.75);border:1px dashed rgba(185,143,78,.35);direction:rtl;unicode-bidi:isolate}
+.note{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.6;color:#cfe0ff;
+  background:rgba(8,20,38,.75);border:1px solid rgba(101,135,205,.35);direction:rtl;unicode-bidi:isolate}
 .hidden{display:none !important}
 .row{display:flex;gap:10px;align-items:center}
 .row .btn{width:auto}
-.sec-title{display:flex;align-items:center;gap:8px;font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:13px;
+.sec-title{direction:rtl;unicode-bidi:isolate;display:flex;align-items:center;gap:8px;font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:13px;
   letter-spacing:.14em;color:#fde798;margin:2px 0 10px}
 .sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(229,186,116,.55),transparent)}
 </style>
@@ -270,7 +283,7 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
 
   <div class="topbar">
     <svg class="tb" aria-hidden="true"><use href="#i-castle"/></svg>
-    <div class="brand">MYSTERY CASE</div>
+    <div class="brand" dir="ltr">MYSTERY CASE</div>
     <div class="spacer"></div>
     <div class="chip"><svg style="width:14px;height:14px;fill:#fde798"><use href="#i-coin"/></svg> <b id="topCoins">0</b></div>
     <div class="chip"><svg style="width:14px;height:14px;fill:#fde798"><use href="#i-star"/></svg> <b id="topLvl">1</b></div>
@@ -298,9 +311,10 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
         <div class="avatar"><svg class="" aria-hidden="true"><use href="#i-hat"/></svg></div>
         <div class="sinfo">
           <div class="lab">Student Profile</div>
-          <div class="lvl">Level <b id="lvlNum">1</b> <span id="lvlNext">NEXT LEVEL: 2</span></div>
+          <div class="lvl"><span class="en-lab" dir="ltr">LEVEL</span> <b id="lvlNum" dir="ltr">1</b></div>
+          <div class="lvl-next" id="lvlNext" dir="ltr">NEXT LEVEL: 2</div>
           <div class="xp"><i id="xpFill"></i></div>
-          <div class="xpmeta"><span id="xpText">0 / 100 XP</span><span id="rankName">ROOKIE</span></div>
+          <div class="xpmeta"><span id="xpText" dir="ltr">0 / 100 XP</span><span id="rankName" dir="ltr">ROOKIE</span></div>
         </div>
       </div>
 
@@ -309,26 +323,39 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
       <div class="grid6">
         <div class="tile" data-go="cases"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-folder"/></svg></div><div class="tl">قضية جديدة</div></div>
         <div class="tile" data-go="cases"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-archive"/></svg></div><div class="tl">أرشيف القضايا</div></div>
-        <div class="tile" data-go="board"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-search"/></svg></div><div class="tl">أدلتي</div></div>
+        <div class="tile" data-go="board"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-search"/></svg></div><div class="tl">أدلّتي</div></div>
         <div class="tile" data-go="ranks"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-trophy"/></svg></div><div class="tl">إنجازاتي</div></div>
         <div class="tile" data-go="ranks"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-hat"/></svg></div><div class="tl">ملف المحقق</div></div>
         <div class="tile" data-go="settings"><div class="ic"><svg class="" aria-hidden="true"><use href="#i-gear"/></svg></div><div class="tl">الإعدادات</div></div>
       </div>
+    </div>
+
+    <div class="panel">
+      <div class="tab">آخر نشاط</div>
+      <div style="height:24px"></div>
+      <div class="sec-title">تقدّمك في القضية ٠٠١</div>
+      <div class="activity">
+        <div class="act"><div class="k">الأدلة</div><div class="v"><b id="actClues">0</b> / 10</div></div>
+        <div class="act"><div class="k">الشهود</div><div class="v"><b id="actWit">0</b> / 3</div></div>
+        <div class="act"><div class="k">الألغاز</div><div class="v"><b id="actPuz">0</b> / 3</div></div>
+        <div class="act"><div class="k">الإنجليزي</div><div class="v"><b id="actExam">0</b> / 15</div></div>
+      </div>
+      <div class="actline" id="actLine">لسه ما بدأتش القضية — دوس «ابدأ القضية» وهتلاقي أول دليل جنب دكان عم سالم.</div>
     </div>
   </section>
 
   <!-- ========== 2) اختيار القضية ========== -->
   <section id="s-cases" class="hidden">
     <div class="panel">
-      <div class="tab en">CASE SELECTION</div>
+      <div class="tab en" dir="ltr">CASE SELECTION</div>
       <div style="height:24px"></div>
       <div class="sec-title">اختر القضية</div>
       <div class="cases">
         <div class="case a1" data-case="1">
           <div class="art"><svg class="big" aria-hidden="true"><use href="#i-castle"/></svg></div>
           <div class="body">
-            <div class="num">CASE 001</div>
-            <div class="nm">The Missing Treasure<small>الكنز المفقود</small></div>
+            <div class="num" dir="ltr">CASE 001</div>
+            <div class="nm" dir="ltr">The Missing Treasure<small>الكنز المفقود</small></div>
             <div class="stars">★★★</div>
             <button class="btn sm start" data-start="1"><span class="play" style="border-width:6px 0 6px 10px"></span> ابدأ القضية</button>
           </div>
@@ -337,8 +364,8 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
           <div class="lock"><svg class="" aria-hidden="true"><use href="#i-lock"/></svg></div>
           <div class="art"><svg class="big" aria-hidden="true"><use href="#i-school"/></svg></div>
           <div class="body">
-            <div class="num">CASE 002</div>
-            <div class="nm">The Secret School<small>المدرسة السرية</small></div>
+            <div class="num" dir="ltr">CASE 002</div>
+            <div class="nm" dir="ltr">The Secret School<small>المدرسة السرية</small></div>
             <div class="stars">☆☆☆</div>
             <button class="btn sm ghost start" data-locked="1">مقفولة</button>
           </div>
@@ -347,8 +374,8 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
           <div class="lock"><svg class="" aria-hidden="true"><use href="#i-lock"/></svg></div>
           <div class="art"><svg class="big" aria-hidden="true"><use href="#i-flask"/></svg></div>
           <div class="body">
-            <div class="num">CASE 003</div>
-            <div class="nm">The Hidden Laboratory<small>المعمل المخفي</small></div>
+            <div class="num" dir="ltr">CASE 003</div>
+            <div class="nm" dir="ltr">The Hidden Laboratory<small>المعمل المخفي</small></div>
             <div class="stars">☆☆☆</div>
             <button class="btn sm ghost start" data-locked="1">مقفولة</button>
           </div>
@@ -357,27 +384,28 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
           <div class="lock"><svg class="" aria-hidden="true"><use href="#i-lock"/></svg></div>
           <div class="art"><svg class="big" aria-hidden="true"><use href="#i-book"/></svg></div>
           <div class="body">
-            <div class="num">CASE 004</div>
-            <div class="nm">The Secret Book<small>الكتاب السري</small></div>
+            <div class="num" dir="ltr">CASE 004</div>
+            <div class="nm" dir="ltr">The Secret Book<small>الكتاب السري</small></div>
             <div class="stars">☆☆☆</div>
             <button class="btn sm ghost start" data-locked="1">مقفولة</button>
           </div>
         </div>
       </div>
+      <div class="note">القضايا ٠٠٢ و٠٠٣ و٠٠٤ بتتفتح لما تخلص القضية اللي قبلها وتجمع نجومها. خلّص ٠٠١ الأول وهتلاقي المدرسة السرية فتحت.</div>
     </div>
   </section>
 
   <!-- ========== 9) الرتب ========== -->
   <section id="s-ranks" class="hidden">
     <div class="panel">
-      <div class="tab en">DETECTIVE RANKS</div>
+      <div class="tab en" dir="ltr">DETECTIVE RANKS</div>
       <div style="height:24px"></div>
       <div class="sec-title">رتب المحقق</div>
       <div class="ranks">
-        <div class="rank"><div class="badge"><svg class="" aria-hidden="true"><use href="#i-hat"/></svg></div><div class="rn">ROOKIE</div><div class="ra">متدرّب</div><div class="rx">0 XP</div></div>
-        <div class="rank"><div class="badge dim"><svg class="" aria-hidden="true"><use href="#i-search"/></svg></div><div class="rn">INVESTIGATOR</div><div class="ra">محقق</div><div class="rx">100 XP</div></div>
-        <div class="rank"><div class="badge dim"><svg class="" aria-hidden="true"><use href="#i-trophy"/></svg></div><div class="rn">EXPERT</div><div class="ra">محقق أول</div><div class="rx">300 XP</div></div>
-        <div class="rank"><div class="badge dim"><svg class="" aria-hidden="true"><use href="#i-star"/></svg></div><div class="rn">MASTER</div><div class="ra">محقق أسطوري</div><div class="rx">600 XP</div></div>
+        <div class="rank"><div class="badge"><svg class="" aria-hidden="true"><use href="#i-hat"/></svg></div><div class="rn" dir="ltr">ROOKIE</div><div class="ra">متدرّب</div><div class="rx" dir="ltr">0 XP</div></div>
+        <div class="rank"><div class="badge dim"><svg class="" aria-hidden="true"><use href="#i-search"/></svg></div><div class="rn" dir="ltr">INVESTIGATOR</div><div class="ra">محقق</div><div class="rx" dir="ltr">100 XP</div></div>
+        <div class="rank"><div class="badge dim"><svg class="" aria-hidden="true"><use href="#i-trophy"/></svg></div><div class="rn" dir="ltr">EXPERT</div><div class="ra">محقق أول</div><div class="rx" dir="ltr">300 XP</div></div>
+        <div class="rank"><div class="badge dim"><svg class="" aria-hidden="true"><use href="#i-star"/></svg></div><div class="rn" dir="ltr">MASTER</div><div class="ra">محقق أسطوري</div><div class="rx" dir="ltr">600 XP</div></div>
       </div>
     </div>
   </section>
@@ -385,7 +413,7 @@ svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:
   <!-- ========== 10) لوحة المدرس ========== -->
   <section id="s-teacher" class="hidden">
     <div class="panel">
-      <div class="tab en">ADMIN DASHBOARD</div>
+      <div class="tab en" dir="ltr">ADMIN DASHBOARD</div>
       <div style="height:24px"></div>
       <div class="sec-title">لوحة المدرس</div>
       <div class="tgrid">
@@ -444,7 +472,16 @@ document.addEventListener('click', e=>{
   const cs = e.target.closest('.case[data-case]'); if(cs){ startCase(cs.dataset.case); }
 });
 document.getElementById('btnContinue').addEventListener('click', ()=> startCase('1'));
-paint();
+function paintActivity(){
+  let d={}; try{ d=JSON.parse(localStorage.getItem('mc_case1')||'{}'); }catch(e){}
+  const f=(d.found||[]).length, w=(d.asked||[]).length, p=(d.puzzles?Object.keys(d.puzzles).length:0), q=(d.exam?Object.keys(d.exam).length:0);
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set('actClues',f); set('actWit',w); set('actPuz',p); set('actExam',q);
+  const line=document.getElementById('actLine');
+  if(line) line.textContent = (f+w+p+q)===0 ? 'لسه ما بدأتش القضية — دوس «ابدأ القضية» وهتلاقي أول دليل جنب دكان عم سالم.'
+    : (d.report ? 'كتبت تقريرك في القضية ٠٠١ — راجع لوحة الأدلة لو حابب تعدّل.' : `شغّال في القضية: ${f} دليل، ${w} شاهد، ${p} لغز، ${q} سؤال إنجليزي. كمّل من زر «الملف» جوه العالم.`);
+}
+paint(); paintActivity();
 </script>
 </body>
 </html>

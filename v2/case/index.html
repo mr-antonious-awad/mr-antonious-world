@@ -46,7 +46,7 @@ body::before{ /* نجوم خفيفة */
   background:linear-gradient(180deg,#fff2c6,#fde798 38%,#e5ba74 62%,#a9743c);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}
 .topbar>svg.tb{width:24px;height:24px;flex:0 0 auto;fill:url(#none)}
 .topbar>svg.tb{fill:#fde798}
-svg.big{width:58px;height:58px;fill:#f2cf94;opacity:.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
+svg.big{position:relative;z-index:2;width:58px;height:58px;fill:#f2cf94;opacity:.95;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55))}
 .tile .ic svg,.stat svg{width:21px;height:21px;fill:#3a2408}
 .rank .badge svg{width:30px;height:30px;fill:#3a2408}
 .rank .badge.dim svg{fill:#dfe8f6}
@@ -188,17 +188,17 @@ svg.big{width:58px;height:58px;fill:#f2cf94;opacity:.95;filter:drop-shadow(0 6px
 .case.locked{filter:saturate(.55) brightness(.8)}
 .case .art{height:104px;position:relative;display:grid;place-items:center;overflow:hidden}
 .case .art .emo{font-size:44px}
-.case.a1 .art{background:linear-gradient(180deg,#2b4a78,#0d1c33),url('../assets/case/mansion.jpg') center/cover;background-blend-mode:overlay}
+.case.a1 .art{background:radial-gradient(circle at 50% 120%,#3a6098,#0a1a2e 70%)}
 .case.a2 .art{background:radial-gradient(circle at 50% 120%,#2a5d8f,#0a1a2e 70%)}
 .case.a3 .art{background:radial-gradient(circle at 50% 120%,#1c6f8a,#071726 70%)}
 .case.a4 .art{background:radial-gradient(circle at 50% 120%,#5a3a1f,#0a1420 70%)}
-.case .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(3,10,22,.95))}
+.case .art::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 40%,rgba(3,10,22,.95))}
 .case .body{padding:8px 9px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
 .case .num{font-size:10px;font-weight:900;letter-spacing:.14em;color:#9fb4d6}
 .case .nm{font-size:13px;font-weight:900;color:#ffeec2;line-height:1.2;font-family:'Cinzel',Georgia,serif;letter-spacing:.01em}
 .case .nm small{display:block;font-family:'Cairo',sans-serif;font-size:10.5px;color:#c8d7ef;font-weight:700;margin-top:2px}
 .stars{color:#fde798;font-size:12px;letter-spacing:2px}
-.lock{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+.lock{position:absolute;z-index:3;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
   background:rgba(3,10,22,.8);border:1px solid rgba(185,143,78,.6);font-size:13px}
 .case .start{margin-top:auto}
 

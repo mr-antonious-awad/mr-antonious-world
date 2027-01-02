@@ -1295,6 +1295,13 @@ buildAll().then(() => {
   if (best) ui.setBest(`أفضل نتيجة عندك: ⭐ ${best}`);
   setTimeout(() => ui.showStart(), 220);
   requestAnimationFrame((t) => { last = t; frame(t); });
+  const caseId = new URLSearchParams(location.search).get('case');
+  if (caseId) {
+    import('./case.js').then((m) => {
+      try { m.initCase({ THREE, scene, player, world, ui, sfx, terrainHeight, state }); }
+      catch (e) { console.error('case init failed', e); }
+    }).catch((e) => console.error('case import failed', e));
+  }
   window.__gcReady = true;
 }).catch((err) => {
   console.error(err);

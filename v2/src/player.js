@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { resolveCollisions } from './world.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { dressDetective } from './detective.js';
 
 const MAT = {
   skin: new THREE.MeshStandardMaterial({ color: 0xe3b58c, roughness: 0.75 }),
@@ -38,11 +39,12 @@ export class Player {
 
   _loadModel() {
     const loader = new GLTFLoader();
-    loader.load('./assets/soldier.glb', (gltf) => {
+    loader.load('./assets/farmer.glb', (gltf) => {
       const model = gltf.scene;
+      dressDetective(model);
       const box = new THREE.Box3().setFromObject(model);
       const h = box.max.y - box.min.y || 1;
-      model.scale.setScalar(2.05 / h);
+      model.scale.setScalar(2.02 / h);
       box.setFromObject(model);
       model.position.y = -box.min.y;
       model.rotation.y = Math.PI;
@@ -58,11 +60,17 @@ export class Player {
       this.body.visible = false;
       this.mixer = new THREE.AnimationMixer(model);
       this.actions = {};
-      gltf.animations.forEach((c) => { this.actions[c.name] = this.mixer.clipAction(c); });
+      const pick = (re) => gltf.animations.find((c) => re.test(c.name));
+      const idle = pick(/\|Idle$/i) || pick(/Idle$/i);
+      const walk = pick(/\|Walk$/i) || pick(/Walk$/i);
+      const run = pick(/\|Run$/i) || pick(/Run$/i);
+      if (idle) this.actions.Idle = this.mixer.clipAction(idle);
+      if (walk) this.actions.Walk = this.mixer.clipAction(walk);
+      if (run) this.actions.Run = this.mixer.clipAction(run);
       this.current = this.actions.Idle || null;
       if (this.current) this.current.play();
       this.modelReady = true;
-    }, undefined, (err) => { console.warn('soldier model failed, using built-in rig', err); });
+    }, undefined, (err) => { console.warn('detective model failed, using built-in rig', err); });
   }
 
   _setAction(name) {

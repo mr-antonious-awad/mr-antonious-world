@@ -35,8 +35,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* ---------------- إعدادات الجودة ---------------- */
 const QUALITIES = {
   low: { dpr: 1, shadows: false, shadowSize: 512, trees: 70, fogFar: 175 },
-  medium: { dpr: 1.4, shadows: true, shadowSize: 1024, trees: 120, fogFar: 235 },
-  high: { dpr: 2, shadows: true, shadowSize: 2048, trees: 170, fogFar: 300 }
+  medium: { dpr: 1.4, shadows: true, shadowSize: 1536, trees: 120, fogFar: 235 },
+  high: { dpr: 2, shadows: true, shadowSize: 2560, trees: 170, fogFar: 300 }
 };
 const isTouch = matchMedia('(pointer: coarse)').matches;
 const savedQ = localStorage.getItem('gc_quality');
@@ -60,7 +60,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = !!Q.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.10;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -874,6 +874,18 @@ addEventListener('orientationchange', () => setTimeout(onResize, 250));
 setTimeout(checkOrientation, 400);
 
 /* ---------------- boot ---------------- */
+function blobShadow(size) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 2, 32, 32, 31);
+  g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.55, 'rgba(0,0,0,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.045; m.renderOrder = 1;
+  return m;
+}
+
 function loadNPC() {
   new GLTFLoader().load('./assets/farmer.glb', (gltf) => {
     const m = gltf.scene;
@@ -886,6 +898,7 @@ function loadNPC() {
     m.rotation.y = Math.PI * 0.92;
     m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     world.sage.group.add(m);
+    world.sage.group.add(blobShadow(2.4));
     if (world.sage.body) world.sage.body.visible = false;
     const mixer = new THREE.AnimationMixer(m);
     const idle = gltf.animations.find((c) => c.name === 'Idle');
@@ -1131,6 +1144,7 @@ function loadVillagers() {
       m.position.y = -box.min.y;
       m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       group.add(m);
+      group.add(blobShadow(1.9));
       const mixer = new THREE.AnimationMixer(m);
       const idle = gltf.animations.find((c) => /idle/i.test(c.name));
       if (idle) mixer.clipAction(idle).play();

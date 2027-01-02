@@ -895,15 +895,15 @@ export function buildWorld(scene, quality) {
   makeTrees(scene, quality.trees, rnd);
   makeRocks(scene, Math.round(quality.trees * 0.35), rnd);
 
-  const hemi = new THREE.HemisphereLight(0xbcd8ff, 0x4a5a34, 0.85);
+  const hemi = new THREE.HemisphereLight(0xc6dcff, 0x4a5a34, 0.62);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff2d4, 2.6);
+  const sun = new THREE.DirectionalLight(0xffe7bd, 2.45);
   sun.position.set(60, 95, 45);
   sun.castShadow = !!quality.shadows;
   if (quality.shadows) {
     sun.shadow.mapSize.set(quality.shadowSize, quality.shadowSize);
-    const d = 46;
+    const d = 34;
     sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
     sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
     sun.shadow.camera.near = 1; sun.shadow.camera.far = 220;

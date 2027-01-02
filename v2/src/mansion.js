@@ -71,17 +71,29 @@ function carpetTex() {
 }
 function portraitTex(seed) {
   const c = cvs(256, 320), x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 320);
-  g.addColorStop(0, '#1b2436'); g.addColorStop(1, '#0b0f18');
+  const g = x.createRadialGradient(128, 120, 20, 128, 170, 240);
+  g.addColorStop(0, '#4a4030'); g.addColorStop(0.55, '#2a2318'); g.addColorStop(1, '#0d0c0a');
   x.fillStyle = g; x.fillRect(0, 0, 256, 320);
-  // شخصية ظلّية
-  x.fillStyle = '#2a3446';
-  x.beginPath(); x.ellipse(128, 150, 46, 58, 0, 0, Math.PI * 2); x.fill();
-  x.beginPath(); x.moveTo(52, 320); x.quadraticCurveTo(128, 190, 204, 320); x.fill();
-  x.fillStyle = '#39465c';
-  x.beginPath(); x.ellipse(128, 118, 30, 34, 0, 0, Math.PI * 2); x.fill();
-  x.fillStyle = 'rgba(255,220,160,.14)';
-  x.beginPath(); x.ellipse(128, 210, 90, 110, 0, 0, Math.PI * 2); x.fill();
+  // جسم
+  x.fillStyle = '#1d2734';
+  x.beginPath(); x.moveTo(38, 320); x.quadraticCurveTo(128, 168, 218, 320); x.fill();
+  // رقبة + وش
+  x.fillStyle = '#c69a72';
+  x.beginPath(); x.ellipse(128, 118, 26, 32, 0, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.rect(116, 140, 24, 22); x.fill();
+  // شعر
+  x.fillStyle = '#20160f';
+  x.beginPath(); x.ellipse(128, 96, 29, 24, 0, Math.PI, Math.PI * 2); x.fill();
+  // إضاءة دافية على الوش
+  x.fillStyle = 'rgba(255,214,150,.22)';
+  x.beginPath(); x.ellipse(118, 112, 14, 18, 0, 0, Math.PI * 2); x.fill();
+  // ياقة
+  x.fillStyle = '#e8dfc8';
+  x.beginPath(); x.moveTo(104, 160); x.lineTo(128, 186); x.lineTo(152, 160); x.lineTo(146, 154); x.lineTo(128, 172); x.lineTo(110, 154); x.fill();
+  // ظل عام
+  const v = x.createRadialGradient(128, 160, 60, 128, 160, 210);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)');
+  x.fillStyle = v; x.fillRect(0, 0, 256, 320);
   return tex(c, 1, 1);
 }
 
@@ -215,6 +227,15 @@ export function buildMansion(canvas) {
       box(0.3, 0.12, 2.7, M.gold, x - sx * 0.04, 4.22, z, { cast: false });
     });
 
+    // بانوهات بارزة
+    for (let pz = -12; pz <= 12; pz += 3.2) {
+      const pan = new THREE.Mesh(new THREE.BoxGeometry(0.1, 3.6, 2.4), M.plaster);
+      pan.position.set(x - sx * 0.02, 6.4, pz);
+      pan.castShadow = false; pan.receiveShadow = true; scene.add(pan);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.8, 0.09), M.gold);
+      trim.position.set(x - sx * 0.05, 6.4, pz); scene.add(trim);
+    }
+
     // بورتريهات
     [[9.2, 2.4], [0.5, 2.4], [-9.0, 2.4]].forEach(([z, y], i) => {
       const w = 1.9, h = 2.4;
@@ -247,9 +268,14 @@ export function buildMansion(canvas) {
   stairLight.position.set(0, 6.2, backZ + 6.5);
   scene.add(stairLight);
 
+  /* ---------- عروق السقف ---------- */
+  for (let z = -12; z <= 12; z += 6) {
+    box(HALL.hw * 2 - 0.4, 0.35, 0.35, M.woodDark, 0, HALL.h - 0.2, z, { cast: false });
+  }
+
   /* ---------- نجفة ---------- */
   const chand = new THREE.Group();
-  chand.position.set(0, HALL.h - 1.9, 1.0);
+  chand.position.set(0, HALL.h - 3.0, 1.0);
   const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.4, 6), M.gold);
   chain.position.y = -1.2; chand.add(chain);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 8, 28), M.gold);
@@ -280,6 +306,26 @@ export function buildMansion(canvas) {
     scene.add(g);
   });
 
+  /* ---------- ترابيزات صغيرة وشمع ---------- */
+  [[-1, 5.2], [1, 5.2], [-1, -1.5], [1, -1.5]].forEach(([sx, z]) => {
+    const t = new THREE.Group();
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 16), M.woodDark);
+    top.position.y = 0.95; top.castShadow = true; t.add(top);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.95, 10), M.woodDark);
+    leg.position.y = 0.47; t.add(leg);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.06, 14), M.woodDark);
+    foot.position.y = 0.03; t.add(foot);
+    const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.28, 8), new THREE.MeshStandardMaterial({ color: 0xf2e6c8, roughness: 0.6 }));
+    c1.position.set(0.12, 1.13, 0); t.add(c1);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6),
+      new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb055, emissiveIntensity: 3 }));
+    flame.position.set(0.12, 1.30, 0); flame.scale.y = 1.6; t.add(flame);
+    const pl = new THREE.PointLight(0xffb266, 4.5, 6, 2);
+    pl.position.set(0.12, 1.34, 0); t.add(pl);
+    t.position.set(sx * (HALL.hw - 2.6), 0, z);
+    scene.add(t);
+  });
+
   /* ---------- إضاءة ---------- */
   scene.add(new THREE.AmbientLight(0x3b4a68, 1.15));
   const hemi = new THREE.HemisphereLight(0x4a6296, 0x241a12, 0.95);
@@ -298,10 +344,10 @@ export function buildMansion(canvas) {
   scene.add(moon); scene.add(moon.target);
 
   const chLight = new THREE.PointLight(0xffc98a, 55, 42, 2);
-  chLight.position.set(0, HALL.h - 4.2, 1.0);
+  chLight.position.set(0, HALL.h - 4.6, 1.0);
   scene.add(chLight);
   const chLight2 = new THREE.PointLight(0xffd9a8, 18, 20, 2);
-  chLight2.position.set(0, HALL.h - 4.6, 1.0);
+  chLight2.position.set(0, HALL.h - 5.0, 1.0);
   scene.add(chLight2);
 
   [[-1, 4.2], [1, 4.2], [-1, -1.2], [1, -1.2]].forEach(([sx, z]) => {

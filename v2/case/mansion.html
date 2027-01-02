@@ -55,7 +55,7 @@ let det = null;
 try {
   det = await loadDetective(scene, '../assets/detective-human.glb');
   det.group.position.set(0, 0, 3.5);
-  det.group.rotation.y = Math.PI;
+  det.group.rotation.y = 0;
   window.__det = det;
 } catch (e) {
   console.error('character failed', e);

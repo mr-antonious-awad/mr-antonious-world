@@ -19,6 +19,11 @@ const CLUES = [
   { id: 'c10', x: 0, z: 58, name: 'قنديل قديم', line: 'قنديل لسه فيه زيت، ونور بيلمع على حرف رقم «١» محفور في قاعدته.' }
 ];
 
+const PLACE = {
+  c1: 'دكان عم سالم', c2: 'شمال السوق', c3: 'جنب البير', c4: 'ناحية الميناء', c5: 'طريق المزارع',
+  c6: 'ورا دكان الحداد', c7: 'بوابة القلعة', c8: 'ورشة كريم الحداد', c9: 'رصيف الميناء', c10: 'مدخل السوق'
+};
+
 const WITNESSES = {
   merchant: {
     name: 'عم سالم التاجر',
@@ -117,7 +122,10 @@ const STYLE = `
 .mc-row{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;background:#0f1a31;border:1px solid rgba(255,255,255,.05);margin-bottom:8px}
 .mc-row .ic{font-size:17px;line-height:1.2}
 .mc-row b{display:block;font-size:14px;color:#f4ead0}
-.mc-row span{font-size:12.5px;opacity:.85;line-height:1.55}
+.mc-row span{font-size:12.5px;opacity:.85;line-height:1.55;direction:rtl;unicode-bidi:isolate}
+.mc-row b{direction:rtl;unicode-bidi:isolate}
+.mc-row>div{direction:rtl;unicode-bidi:isolate}
+.mc-sub{direction:rtl;unicode-bidi:isolate}
 .mc-row.miss{opacity:.5}
 .mc-row.ok{border-color:rgba(212,175,55,.45);background:linear-gradient(90deg,rgba(212,175,55,.12),#0f1a31)}
 .mc-btn{background:linear-gradient(180deg,#d9b545,#b3902c);color:#20180a;border:0;border-radius:12px;padding:10px 16px;font:700 14px/1 "Cairo",system-ui,sans-serif;margin:6px 0}
@@ -306,7 +314,7 @@ export function initCase(ctx) {
     const rows = CLUES.map((c) => {
       const ok = has(S.found, c.id);
       return `<div class="mc-row ${ok ? 'ok' : 'miss'}"><span class="ic">${ok ? '🔎' : '❔'}</span>
-        <div><b>${ok ? c.name : 'دليل لسه ملقيتهوش'}</b><span>${ok ? c.line : 'امشي في القرية والسوق والقلعة، والدليل هيلمع لما تقرب منه.'}</span></div></div>`;
+        <div><b>${ok ? c.name : 'دليل مقفول — ' + c.name}</b><span>${ok ? c.line : '📍 المكان: ' + (PLACE[c.id] || 'في القرية') + ' — امشي ناحيته والدليل هيلمع لما تقرب منه.'}</span></div></div>`;
     }).join('');
     const w = Object.keys(WITNESSES).map((k) => {
       const ok = has(S.asked, k);

@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#020916" />
+<title>MYSTERY CASE — أكاديمية مستر أنطونيوس عوض</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy0:#020916; --navy1:#03132a; --navy2:#08182f; --panel:#0e1c33; --panel2:#132441;
+  --line:#b98f4e; --line2:#e5ba74; --gold:#e5ba74; --gold2:#fde798; --gold3:#9a6d44;
+  --cream:#e7bd92; --ink:#0a1020; --red:#3d130b; --green:#24772d; --blue:#6587cd;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(1200px 620px at 50% -12%, #123055 0%, #071427 42%, #020916 78%),
+    #020916;
+  color:#f4e7cf; font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  overflow-x:hidden; padding-bottom:74px;
+}
+body::before{ /* نجوم خفيفة */
+  content:''; position:fixed; inset:0; pointer-events:none; opacity:.5;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 78% 12%, #ffeccd 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 33% 62%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 64% 82%, #ffeccd 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 91% 55%, #cfe0ff 50%, transparent 51%),
+    radial-gradient(1.1px 1.1px at 5% 78%, #ffffff 50%, transparent 51%);
+}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 22px;position:relative;z-index:1}
+
+/* ============ شريط علوي ============ */
+.topbar{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(19,36,65,.92),rgba(6,16,31,.92));
+  border:1px solid rgba(185,143,78,.55);box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(253,231,152,.18);
+  margin-bottom:12px;
+}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-family:'Cinzel',Georgia,serif;font-weight:900;letter-spacing:.06em;
+  background:linear-gradient(180deg,#fff2c6,#fde798 38%,#e5ba74 62%,#a9743c);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}
+.topbar .brand svg{width:22px;height:22px;flex:0 0 auto}
+.spacer{flex:1}
+.chip{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-weight:700;font-size:12.5px;
+  background:linear-gradient(180deg,#1a2c4b,#0b1729);border:1px solid rgba(185,143,78,.6);color:#ffe6b8;white-space:nowrap}
+.chip b{color:#fde798}
+
+/* ============ لوحات ============ */
+.panel{
+  position:relative;border-radius:16px;padding:12px;margin-bottom:12px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(38,70,116,.55) 0%, rgba(9,22,42,.95) 58%, rgba(3,11,24,.98) 100%);
+  border:1px solid rgba(185,143,78,.5);
+  box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(253,231,152,.14), inset 0 0 44px rgba(4,14,30,.9);
+  overflow:hidden;
+}
+.panel::after{ /* برواز داخلي */
+  content:'';position:absolute;inset:4px;border-radius:12px;pointer-events:none;
+  border:1px solid rgba(229,186,116,.22);
+}
+.tab{
+  position:absolute;top:0;right:0;z-index:3;padding:5px 14px 6px;border-bottom-left-radius:12px;
+  font-weight:900;font-size:12px;letter-spacing:.02em;color:#2a1a06;
+  background:linear-gradient(180deg,#ffeeb8,#e5ba74 55%,#b98f4e);
+  box-shadow:0 4px 12px rgba(0,0,0,.45), inset 0 -1px 0 rgba(0,0,0,.18);
+  font-family:'Cairo',sans-serif;
+}
+.tab.en{font-family:'Cinzel',Georgia,serif;letter-spacing:.06em}
+
+/* ============ الغلاف ============ */
+.hero{
+  position:relative;min-height:210px;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;
+  border-color:rgba(185,143,78,.75);
+}
+.hero .art{
+  position:absolute;inset:0;background:url('../assets/case/detective.jpg') center/cover no-repeat;
+  filter:saturate(1.05) contrast(1.05);
+}
+.hero .veil{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(70% 120% at 78% 40%, rgba(2,9,22,0) 0%, rgba(2,9,22,.55) 46%, rgba(2,9,22,.92) 78%),
+    linear-gradient(180deg, rgba(2,9,22,.55) 0%, rgba(2,9,22,.15) 35%, rgba(2,9,22,.9) 100%);
+}
+.hero .inner{position:relative;z-index:2;text-align:center;padding:18px 14px 16px;width:100%}
+.kicker{font-family:'Cinzel',Georgia,serif;font-size:11.5px;letter-spacing:.28em;color:#cfe0ff;opacity:.92;margin-bottom:4px}
+.title{
+  font-family:'Cinzel',Georgia,serif;font-weight:900;line-height:.96;margin:0;
+  font-size:clamp(30px,8.4vw,54px);letter-spacing:.02em;
+  background:linear-gradient(180deg,#fffbe6 0%,#fde798 30%,#e5ba74 55%,#a9743c 78%,#f0d190 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(229,186,116,.35));
+}
+.ribbon{
+  display:inline-block;margin:8px 0 6px;padding:5px 26px;position:relative;
+  font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:clamp(9px,2.6vw,12.5px);letter-spacing:.18em;color:#241503;
+  background:linear-gradient(180deg,#ffeeb8,#e5ba74 60%,#b98f4e);
+  clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);
+  box-shadow:0 4px 14px rgba(0,0,0,.5);
+}
+.hero .tag{font-size:12px;color:#dfe9ff;opacity:.9}
+.hero .tag i{color:#fde798;font-style:normal;font-weight:700}
+.crown{width:34px;height:34px;margin:0 auto 2px;display:block;filter:drop-shadow(0 0 10px rgba(253,231,152,.55))}
+
+/* شريط عربي على رق */
+.parchment{
+  position:relative;margin:12px 0 0;padding:12px 16px;border-radius:10px;text-align:center;
+  color:#3a2410;font-weight:800;font-size:13.5px;line-height:1.5;
+  background:linear-gradient(180deg,rgba(255,246,224,.97),rgba(231,189,146,.94)), url('../assets/case/parchment.jpg');
+  background-blend-mode:multiply;background-size:cover;
+  box-shadow:0 8px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(120,80,30,.35);
+}
+.parchment::before,.parchment::after{
+  content:'';position:absolute;width:14px;height:14px;border:2px solid rgba(120,80,30,.55);border-radius:3px;
+}
+.parchment::before{top:5px;right:5px;border-left:0;border-bottom:0}
+.parchment::after{bottom:5px;left:5px;border-right:0;border-top:0}
+
+/* ============ كارت الطالب ============ */
+.student{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(24,44,74,.9),rgba(8,20,38,.95));
+  border:1px solid rgba(185,143,78,.45)}
+.avatar{
+  width:54px;height:54px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:26px;
+  background:radial-gradient(circle at 35% 25%,#33507e,#0b1a30);
+  border:2px solid #e5ba74;box-shadow:0 0 0 3px rgba(229,186,116,.18), 0 6px 16px rgba(0,0,0,.5);
+}
+.sinfo{flex:1;min-width:0}
+.sinfo .lab{font-size:10.5px;letter-spacing:.16em;color:#9fb4d6;font-weight:700;text-transform:uppercase}
+.sinfo .lvl{font-size:15px;font-weight:900;color:#ffeec2;display:flex;align-items:center;gap:8px}
+.sinfo .lvl span{font-size:11px;color:#9fb4d6;font-weight:700}
+.xp{height:9px;border-radius:999px;background:#06101f;border:1px solid rgba(185,143,78,.4);margin-top:6px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#a9743c,#e5ba74 45%,#fde798);box-shadow:0 0 12px rgba(253,231,152,.55);
+  transition:width .5s ease}
+.xpmeta{display:flex;justify-content:space-between;font-size:10.5px;color:#9fb4d6;margin-top:4px;font-weight:700}
+
+/* ============ أزرار ============ */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;letter-spacing:.02em;
+  padding:13px 16px;border-radius:13px;color:#2a1a06;
+  background:linear-gradient(180deg,#fff3c9 0%,#f3d089 26%,#e5ba74 52%,#bd8f4b 78%,#e9c789 100%);
+  box-shadow:0 10px 24px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(90,55,10,.45);
+  text-shadow:0 1px 0 rgba(255,255,255,.45);
+  transition:transform .12s ease, filter .12s ease;
+}
+.btn:active{transform:translateY(2px) scale(.995);filter:brightness(.96)}
+.btn .play{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #2a1a06}
+.btn.ghost{
+  color:#ffe6b8;background:linear-gradient(180deg,rgba(30,52,86,.95),rgba(9,20,38,.95));
+  border:1px solid rgba(185,143,78,.6);box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(253,231,152,.15);text-shadow:none
+}
+.btn.sm{font-size:12.5px;padding:9px 12px;border-radius:11px}
+
+/* ============ شبكة أيقونات ============ */
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.tile{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 9px;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(26,46,78,.9),rgba(7,17,33,.95));
+  border:1px solid rgba(185,143,78,.4);transition:transform .12s ease,border-color .12s ease;
+}
+.tile:active{transform:scale(.97);border-color:rgba(253,231,152,.8)}
+.tile .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(180deg,#f3d089,#b98f4e);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px rgba(0,0,0,.45)}
+.tile .tl{font-size:11px;font-weight:800;color:#ffe6b8;text-align:center;line-height:1.25}
+
+/* ============ اختيار القضية ============ */
+.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:720px){.cases{grid-template-columns:repeat(2,1fr)}}
+.case{
+  position:relative;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#12253f,#060f1e);border:1px solid rgba(185,143,78,.45);
+  box-shadow:0 10px 24px rgba(0,0,0,.45);
+}
+.case.locked{filter:saturate(.55) brightness(.8)}
+.case .art{height:104px;position:relative;display:grid;place-items:center;overflow:hidden}
+.case .art .emo{font-size:44px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.case.a1 .art{background:linear-gradient(180deg,#2b4a78,#0d1c33),url('../assets/case/mansion.jpg') center/cover;background-blend-mode:overlay}
+.case.a2 .art{background:radial-gradient(circle at 50% 120%,#2a5d8f,#0a1a2e 70%)}
+.case.a3 .art{background:radial-gradient(circle at 50% 120%,#1c6f8a,#071726 70%)}
+.case.a4 .art{background:radial-gradient(circle at 50% 120%,#5a3a1f,#0a1420 70%)}
+.case .art::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(3,10,22,.95))}
+.case .body{padding:8px 9px 10px;display:flex;flex-direction:column;gap:5px;flex:1}
+.case .num{font-size:10px;font-weight:900;letter-spacing:.14em;color:#9fb4d6}
+.case .nm{font-size:13px;font-weight:900;color:#ffeec2;line-height:1.2;font-family:'Cinzel',Georgia,serif;letter-spacing:.01em}
+.case .nm small{display:block;font-family:'Cairo',sans-serif;font-size:10.5px;color:#c8d7ef;font-weight:700;margin-top:2px}
+.stars{color:#fde798;font-size:12px;letter-spacing:2px}
+.lock{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(3,10,22,.8);border:1px solid rgba(185,143,78,.6);font-size:13px}
+.case .start{margin-top:auto}
+
+/* ============ الرتب ============ */
+.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:640px){.ranks{grid-template-columns:repeat(2,1fr)}}
+.rank{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(26,46,78,.85),rgba(7,17,33,.95));border:1px solid rgba(185,143,78,.4)}
+.rank .badge{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:26px;
+  background:radial-gradient(circle at 38% 28%,#fff0c4,#e5ba74 40%,#8f6428 100%);
+  box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.55), 0 0 0 3px rgba(229,186,116,.15)}
+.rank .badge.dim{background:radial-gradient(circle at 38% 28%,#8fa3c2,#4a5f80 40%,#1d2c44 100%);box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.25)}
+.rank .rn{font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:11px;letter-spacing:.1em;color:#fde798}
+.rank .ra{font-size:11px;color:#c8d7ef;font-weight:700}
+.rank .rx{font-size:10px;color:#8fa6c8}
+
+/* ============ المدرس ============ */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+@media (max-width:640px){.tgrid{grid-template-columns:1fr 1fr}}
+.stat{padding:10px;border-radius:12px;background:linear-gradient(180deg,rgba(26,46,78,.85),rgba(7,17,33,.95));border:1px solid rgba(185,143,78,.35)}
+.stat .k{font-size:10.5px;color:#9fb4d6;font-weight:700}
+.stat .v{font-size:19px;font-weight:900;color:#fde798}
+.soon{opacity:.55}
+
+/* ============ شريط سفلي ============ */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;justify-content:space-around;
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(9,20,38,.96),rgba(2,9,22,.99));
+  border-top:1px solid rgba(185,143,78,.5);box-shadow:0 -8px 24px rgba(0,0,0,.5)
+}
+.tabbar button{background:none;border:0;color:#9fb4d6;font-family:'Cairo',sans-serif;font-weight:800;font-size:10px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 10px;cursor:pointer}
+.tabbar button .i{font-size:18px}
+.tabbar button.on{color:#fde798}
+.tabbar button.on .i{filter:drop-shadow(0 0 8px rgba(253,231,152,.6))}
+
+.hidden{display:none !important}
+.row{display:flex;gap:10px;align-items:center}
+.row .btn{width:auto}
+.sec-title{display:flex;align-items:center;gap:8px;font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:13px;
+  letter-spacing:.14em;color:#fde798;margin:2px 0 10px}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(229,186,116,.55),transparent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M3 17V9l3-2V4l3 2 3-2 3 2 3-2v3l3 2v8z" fill="url(#g)"/><rect x="10" y="12" width="4" height="5" fill="#03132a"/><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fde798"/><stop offset="1" stop-color="#b98f4e"/></linearGradient></defs></svg>
+    <div class="brand">MYSTERY CASE</div>
+    <div class="spacer"></div>
+    <div class="chip">🪙 <b id="topCoins">0</b></div>
+    <div class="chip">⭐ <b id="topLvl">1</b></div>
+  </div>
+
+  <!-- ========== 1) الرئيسية ========== -->
+  <section id="s-dash">
+    <div class="panel hero">
+      <div class="art"></div><div class="veil"></div>
+      <div class="inner">
+        <svg class="crown" viewBox="0 0 24 24"><path d="M2 8l4 3 3-6 3 5 3-5 3 6 4-3-2 11H4z" fill="url(#cg)"/><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6d2"/><stop offset="1" stop-color="#c08b3e"/></linearGradient></defs></svg>
+        <div class="kicker">MR. ANTONIOUS AWAD ACADEMY</div>
+        <h1 class="title">MYSTERY CASE</h1>
+        <div class="ribbon">EVERY CLUE TELLS A STORY.</div>
+        <div class="tag">A New Way to Learn. A New World to <i>Explore.</i></div>
+      </div>
+    </div>
+
+    <div class="parchment">تحقّق … اجمع الأدلة … حل الألغاز … واكشف الحقيقة!</div>
+
+    <div class="panel" style="margin-top:12px">
+      <div class="tab">لوحة التحكم</div>
+      <div style="height:22px"></div>
+      <div class="student">
+        <div class="avatar">🕵️</div>
+        <div class="sinfo">
+          <div class="lab">Student Profile</div>
+          <div class="lvl">Level <b id="lvlNum">1</b> <span id="lvlNext">NEXT LEVEL: 2</span></div>
+          <div class="xp"><i id="xpFill"></i></div>
+          <div class="xpmeta"><span id="xpText">0 / 100 XP</span><span id="rankName">ROOKIE</span></div>
+        </div>
+      </div>
+
+      <button class="btn" id="btnContinue" style="margin-top:11px"><span class="play"></span> CONTINUE INVESTIGATION</button>
+
+      <div class="grid6">
+        <div class="tile" data-go="cases"><div class="ic">🗂️</div><div class="tl">قضية جديدة</div></div>
+        <div class="tile" data-go="cases"><div class="ic">🗃️</div><div class="tl">أرشيف القضايا</div></div>
+        <div class="tile" data-go="board"><div class="ic">🔍</div><div class="tl">أدلتي</div></div>
+        <div class="tile" data-go="ranks"><div class="ic">🏆</div><div class="tl">إنجازاتي</div></div>
+        <div class="tile" data-go="ranks"><div class="ic">🕵️</div><div class="tl">ملف المحقق</div></div>
+        <div class="tile" data-go="settings"><div class="ic">⚙️</div><div class="tl">الإعدادات</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2) اختيار القضية ========== -->
+  <section id="s-cases" class="hidden">
+    <div class="panel">
+      <div class="tab en">CASE SELECTION</div>
+      <div style="height:24px"></div>
+      <div class="sec-title">اختر القضية</div>
+      <div class="cases">
+        <div class="case a1" data-case="1">
+          <div class="art"><div class="emo">🏰</div></div>
+          <div class="body">
+            <div class="num">CASE 001</div>
+            <div class="nm">The Missing Treasure<small>الكنز المفقود</small></div>
+            <div class="stars">★★★</div>
+            <button class="btn sm start" data-start="1"><span class="play" style="border-width:6px 0 6px 10px"></span> ابدأ القضية</button>
+          </div>
+        </div>
+        <div class="case a2 locked">
+          <div class="lock">🔒</div>
+          <div class="art"><div class="emo">🏫</div></div>
+          <div class="body">
+            <div class="num">CASE 002</div>
+            <div class="nm">The Secret School<small>المدرسة السرية</small></div>
+            <div class="stars">☆☆☆</div>
+            <button class="btn sm ghost start" data-locked="1">مقفولة</button>
+          </div>
+        </div>
+        <div class="case a3 locked">
+          <div class="lock">🔒</div>
+          <div class="art"><div class="emo">🧪</div></div>
+          <div class="body">
+            <div class="num">CASE 003</div>
+            <div class="nm">The Hidden Laboratory<small>المعمل المخفي</small></div>
+            <div class="stars">☆☆☆</div>
+            <button class="btn sm ghost start" data-locked="1">مقفولة</button>
+          </div>
+        </div>
+        <div class="case a4 locked">
+          <div class="lock">🔒</div>
+          <div class="art"><div class="emo">📕</div></div>
+          <div class="body">
+            <div class="num">CASE 004</div>
+            <div class="nm">The Secret Book<small>الكتاب السري</small></div>
+            <div class="stars">☆☆☆</div>
+            <button class="btn sm ghost start" data-locked="1">مقفولة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 9) الرتب ========== -->
+  <section id="s-ranks" class="hidden">
+    <div class="panel">
+      <div class="tab en">DETECTIVE RANKS</div>
+      <div style="height:24px"></div>
+      <div class="sec-title">رتب المحقق</div>
+      <div class="ranks">
+        <div class="rank"><div class="badge">🎖️</div><div class="rn">ROOKIE</div><div class="ra">متدرّب</div><div class="rx">0 XP</div></div>
+        <div class="rank"><div class="badge dim">🔎</div><div class="rn">INVESTIGATOR</div><div class="ra">محقق</div><div class="rx">100 XP</div></div>
+        <div class="rank"><div class="badge dim">🎩</div><div class="rn">EXPERT</div><div class="ra">محقق أول</div><div class="rx">300 XP</div></div>
+        <div class="rank"><div class="badge dim">👑</div><div class="rn">MASTER</div><div class="ra">محقق أسطوري</div><div class="rx">600 XP</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 10) لوحة المدرس ========== -->
+  <section id="s-teacher" class="hidden">
+    <div class="panel">
+      <div class="tab en">ADMIN DASHBOARD</div>
+      <div style="height:24px"></div>
+      <div class="sec-title">لوحة المدرس</div>
+      <div class="tgrid">
+        <div class="stat"><div class="k">القضايا</div><div class="v">1</div></div>
+        <div class="stat"><div class="k">الأسئلة</div><div class="v">15</div></div>
+        <div class="stat"><div class="k">الطلاب</div><div class="v">1</div></div>
+      </div>
+      <div class="grid6 soon">
+        <div class="tile"><div class="ic">➕</div><div class="tl">إنشاء قضية</div></div>
+        <div class="tile"><div class="ic">❓</div><div class="tl">إضافة أسئلة</div></div>
+        <div class="tile"><div class="ic">📈</div><div class="tl">متابعة التقدم</div></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="tabbar">
+  <button data-go="dash" class="on"><span class="i">🏠</span>الرئيسية</button>
+  <button data-go="cases"><span class="i">🗂️</span>القضايا</button>
+  <button data-go="ranks"><span class="i">🏆</span>الرتب</button>
+  <button data-go="teacher"><span class="i">🎓</span>المدرس</button>
+</nav>
+
+<script>
+const KEY='mc_profile';
+const P = Object.assign({xp:0,coins:0,level:1,case1:{started:false,clues:0,done:false,stars:0}}, JSON.parse(localStorage.getItem(KEY)||'{}'));
+function save(){ localStorage.setItem(KEY, JSON.stringify(P)); }
+const LVL_XP = 100;
+function rankOf(xp){ return xp>=600?['MASTER','محقق أسطوري']:xp>=300?['EXPERT','محقق أول']:xp>=100?['INVESTIGATOR','محقق']:['ROOKIE','متدرّب']; }
+function paint(){
+  P.level = Math.max(1, Math.floor(P.xp/LVL_XP)+1);
+  const inLvl = P.xp % LVL_XP;
+  document.getElementById('topCoins').textContent = P.coins;
+  document.getElementById('topLvl').textContent = P.level;
+  document.getElementById('lvlNum').textContent = P.level;
+  document.getElementById('lvlNext').textContent = 'NEXT LEVEL: '+(P.level+1);
+  document.getElementById('xpText').textContent = inLvl+' / '+LVL_XP+' XP';
+  document.getElementById('xpFill').style.width = (inLvl/LVL_XP*100).toFixed(1)+'%';
+  document.getElementById('rankName').textContent = rankOf(P.xp)[0];
+}
+function show(id){
+  ['s-dash','s-cases','s-ranks','s-teacher'].forEach(k=>document.getElementById(k).classList.toggle('hidden',k!=='s-'+id));
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on', b.dataset.go===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function startCase(n){
+  if(n!=='1') return;
+  P.case1.started = true; save();
+  location.href = '../index.html?case='+n;
+}
+document.addEventListener('click', e=>{
+  const go = e.target.closest('[data-go]'); if(go){ show(go.dataset.go==='board'?'cases':go.dataset.go==='settings'?'dash':go.dataset.go); if(go.dataset.go==='board') startCase('1'); return; }
+  const st = e.target.closest('[data-start]'); if(st){ startCase(st.dataset.start); return; }
+  const lk = e.target.closest('[data-locked]'); if(lk){ lk.textContent='مقفولة'; return; }
+  const cs = e.target.closest('.case[data-case]'); if(cs){ startCase(cs.dataset.case); }
+});
+document.getElementById('btnContinue').addEventListener('click', ()=> startCase('1'));
+paint();
+</script>
+</body>
+</html>

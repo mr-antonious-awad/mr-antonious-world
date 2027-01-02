@@ -76,7 +76,7 @@ export function dressDetective(model) {
   const hx = hp.x, hy = hp.y, hz = hp.z;
 
   // بالطو طويل بكسرة قماش + ياقة
-  const hemR = H * 0.168, waistR = H * 0.112, chestR = H * 0.136;
+  const hemR = H * 0.150, waistR = H * 0.104, chestR = H * 0.134;
   const coatPts = [
     [hemR * 0.90, y0 + H * 0.030],
     [hemR, y0 + H * 0.070],
@@ -104,6 +104,31 @@ export function dressDetective(model) {
     b.position.set(0, y0 + H * (0.700 - i * 0.075), chestR * 0.92);
     model.add(b);
   }
+
+  // حزام
+  const belt = mesh(new THREE.TorusGeometry(waistR * 1.04, H * 0.016, 8, 26), COAT_DARK);
+  belt.rotation.x = Math.PI / 2; belt.position.y = y0 + H * 0.487; belt.scale.z = 0.84;
+  model.add(belt);
+  const buckle = mesh(new THREE.BoxGeometry(H * 0.030, H * 0.024, H * 0.010), BAND, 0.35);
+  buckle.position.set(0, y0 + H * 0.487, waistR * 0.86);
+  model.add(buckle);
+
+  // ياقة مقلوبة (لفاتين)
+  [-1, 1].forEach((sx) => {
+    const lap = mesh(new THREE.BoxGeometry(H * 0.030, H * 0.085, H * 0.008), COAT_DARK);
+    lap.position.set(sx * H * 0.030, y0 + H * 0.712, chestR * 0.86);
+    lap.rotation.z = sx * 0.34;
+    lap.rotation.x = -0.12;
+    model.add(lap);
+  });
+
+  // كتفين
+  [-1, 1].forEach((sx) => {
+    const sh = mesh(new THREE.SphereGeometry(H * 0.040, 12, 10), COAT, 0.5);
+    sh.position.set(sx * chestR * 0.80, y0 + H * 0.760, 0);
+    sh.scale.set(1.1, 0.8, 1.0);
+    model.add(sh);
+  });
 
   // أكمام
   const sleeve = (sx) => {

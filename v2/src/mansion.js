@@ -143,7 +143,7 @@ export function buildMansion(canvas) {
     carpet: new THREE.MeshStandardMaterial({ map: carpetTex(), roughness: 0.92, metalness: 0 }),
     wood: new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.72, metalness: 0.04, color: 0x8a6a4c }),
     woodDark: new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.65, metalness: 0.06, color: 0x5a4130 }),
-    plaster: new THREE.MeshStandardMaterial({ map: plasterTex(), roughness: 0.95, metalness: 0 }),
+    plaster: new THREE.MeshStandardMaterial({ map: plasterTex(), roughness: 0.95, metalness: 0, color: 0xc2b49a }),
     wallpaper: new THREE.MeshStandardMaterial({ map: wallpaperTex(), roughness: 0.9, metalness: 0.02 }),
     panel: new THREE.MeshStandardMaterial({ map: woodTex(), roughness: 0.55, metalness: 0.05, color: 0x9a7147 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xd8b26a, roughness: 0.28, metalness: 0.95 }),
@@ -181,6 +181,15 @@ export function buildMansion(canvas) {
   const backZ = -HALL.hd;
   // حيطة خلفية بحنية
   box(HALL.hw * 2, HALL.h, 0.6, M.plaster, 0, HALL.h / 2, backZ - 0.3);
+  // ورق حائط + بانوهات على الحيطة الخلفية
+  box(HALL.hw * 2 - 0.4, HALL.h - 3.2, 0.08, M.wallpaper, 0, 3.2 + (HALL.h - 3.2) / 2, backZ + 0.02, { cast: false });
+  box(HALL.hw * 2 - 0.4, 3.0, 0.12, M.panel, 0, 1.5, backZ + 0.04, { cast: false });
+  for (let px2 = -10; px2 <= 10; px2 += 2.6) {
+    box(0.1, 2.6, 0.06, M.woodDark, px2, 1.5, backZ + 0.11, { cast: false });
+  }
+  box(HALL.hw * 2 - 0.4, 0.36, 0.2, M.woodDark, 0, 0.18, backZ + 0.08, { cast: false });
+  box(HALL.hw * 2 - 0.4, 0.12, 0.2, M.woodDark, 0, 3.06, backZ + 0.08, { cast: false });
+  box(HALL.hw * 2 - 0.4, 0.08, 0.18, M.gold, 0, 3.15, backZ + 0.09, { cast: false });
 
   // درج كبير: 14 درجة عرض 8
   const steps = 14, rise = 0.28, run = 0.42, sw = 8.4;
